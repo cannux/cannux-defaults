@@ -72,6 +72,8 @@ jobs:
         run: |
           for deb in dist/*.deb; do echo "== $deb"; dpkg-deb --field "$deb" Package Version Depends; dpkg-deb --contents "$deb"; done
           mkdir -p /tmp/pkg && dpkg-deb -x dist/cannux-settings_*.deb /tmp/pkg
+          # The watchdog must be installed executable, or its service fails on every run.
+          test -x /tmp/pkg/usr/libexec/cannux/dns-watchdog || { echo "error: dns-watchdog is not executable"; exit 1; }
           cat /tmp/pkg/usr/lib/systemd/timesyncd.conf.d/*.conf /tmp/pkg/usr/lib/systemd/resolved.conf.d/*.conf
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2

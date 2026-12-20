@@ -2,3 +2,8 @@
 
 %:
 	dh $@
+
+# The watchdog must be executable whatever file mode git recorded for it (Windows checkouts
+# don't keep the executable bit).
+execute_after_dh_fixperms:
+	chmod 0755 debian/cannux-settings/usr/libexec/cannux/dns-watchdog

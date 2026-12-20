@@ -1,3 +1,12 @@
+cannux-defaults (0.1.2) juniper; urgency=medium
+
+  * cannux-settings: install the DNS watchdog as executable. It was
+    installed without execute permission, so cannux-dns-watchdog.service
+    failed on every run and the watchdog never ran.
+  * CI: check that the installed watchdog is executable.
+
+ -- Cannux maintainers <maintainers@cannux.ca>  Sun, 20 Dec 2026 12:10:00 -0500
+
 cannux-defaults (0.1.1) juniper; urgency=medium
 
   * cannux-settings: stop public DNS lookups from also going to the
