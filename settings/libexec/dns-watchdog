@@ -10,12 +10,19 @@
 # the state changes.
 #
 # Reachability is a TCP connection to port 853 (DNS over TLS) or 53 on any Shield address.
+#
+# Network links also matter: systemd-resolved sends a public name to every link marked as a DNS
+# "default route" as well as to Shield, and uses the first answer. So while Shield is in use, this
+# marks every link with DNS servers as not a default route (each link's DNS still answers its own
+# local domains); during fallback it marks them as default routes again. Network managers can reset
+# this when a link reconnects, so it is enforced on every run, not only when the state changes.
 set -eu
 
 SERVERS=${CANNUX_DNS_SERVERS:-"149.112.121.20 149.112.122.20 2620:10a:80bb::20 2620:10a:80bc::20"}
 OVERRIDE=${CANNUX_DNS_OVERRIDE:-/run/systemd/resolved.conf.d/60-cannux-network-dns.conf}
 TIMEOUT=${CANNUX_DNS_TIMEOUT:-2}
 RESTART=${CANNUX_DNS_RESTART:-"systemctl try-restart systemd-resolved.service"}
+RESOLVECTL=${CANNUX_DNS_RESOLVECTL:-resolvectl}
 
 shield_reachable() {
     local ip port
@@ -28,6 +35,15 @@ shield_reachable() {
         done
     done
     return 1
+}
+
+# Sets the DNS default-route flag on every link that has DNS servers of its own.
+set_links_default_route() {
+    local link
+    # resolvectl dns prints "Global: ..." and "Link 2 (enp1s0): 192.168.1.1 ...".
+    for link in $($RESOLVECTL dns 2>/dev/null | sed -n 's/^Link [0-9]* (\([^)]*\)): *[^ ].*$/\1/p'); do
+        $RESOLVECTL default-route "$link" "$1" 2>/dev/null || true
+    done
 }
 
 if shield_reachable; then
@@ -46,4 +62,11 @@ else
         echo "Canadian Shield is unreachable: using the network's DNS until it returns."
         $RESTART
     fi
+fi
+
+# Enforced on every run (see above). Shield in use: links answer only their own domains.
+if [ -e "$OVERRIDE" ]; then
+    set_links_default_route yes
+else
+    set_links_default_route no
 fi

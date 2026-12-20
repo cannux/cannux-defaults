@@ -1,3 +1,16 @@
+cannux-defaults (0.1.1) juniper; urgency=medium
+
+  * cannux-settings: stop public DNS lookups from also going to the
+    network's DNS. systemd-resolved sends each lookup to every link marked
+    as a DNS default route as well as to Shield, so the watchdog now marks
+    links as not a default route while Shield is in use (each link still
+    answers its own local domains) and restores them during fallback. It
+    enforces this on every run, since network managers can reset it.
+  * cannux-settings: set FallbackDNS= empty, so systemd-resolved never
+    falls back to its compiled-in public resolvers.
+
+ -- Cannux maintainers <maintainers@cannux.ca>  Sun, 20 Dec 2026 12:00:00 -0500
+
 cannux-defaults (0.1.0) juniper; urgency=medium
 
   * Initial release for Cannux 0.1 (juniper).

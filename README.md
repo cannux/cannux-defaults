@@ -36,7 +36,7 @@ Every setting is a drop-in file in `/usr/lib`, so no file owned by another packa
 
 **DNS.** `systemd-resolved` sends public names to [CIRA Canadian Shield](https://www.cira.ca/en/canadian-shield/configure/) (Protected), run by the Canadian Internet Registration Authority, the `.ca` registry. Protected blocks known malware, phishing and botnet domains. Lookups are encrypted with DNS over TLS when the network allows it. The network's own DNS still answers its local names.
 
-Some networks block outside DNS servers, such as hotel Wi-Fi with a sign-in page, or some workplaces. `cannux-dns-watchdog.timer` checks every minute: when Shield can't be reached, it switches to the network's DNS, and when Shield is back, it switches back. To see which is in use: `resolvectl status`.
+Some networks block outside DNS servers, such as hotel Wi-Fi with a sign-in page, or some workplaces. `cannux-dns-watchdog.timer` checks every minute: when Shield can't be reached, it switches to the network's DNS, and when Shield is back, it switches back. While Shield is in use, it also keeps network links from acting as DNS *default routes*, so public names aren't sent to the network's DNS as well. The public resolvers compiled into systemd are never used (`FallbackDNS=` is empty). To see which is in use: `resolvectl query cannux.ca` shows whether the answer came from the Global servers (Shield) or a link.
 
 To stop using Shield:
 
