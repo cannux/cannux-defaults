@@ -27,6 +27,7 @@ Section: admin
 Architecture: all
 Depends: systemd-timesyncd,
          systemd-resolved,
+         libnss-resolve,
          ${misc:Depends}
 Description: Cannux default settings: Canadian time and DNS
  Sets Cannux's defaults with drop-in files in /usr/lib, so no file owned by
@@ -39,3 +40,5 @@ Description: Cannux default settings: Canadian time and DNS
     (Protected), encrypted with DNS over TLS when the network allows. The
     network's DNS still answers local names. A timer switches to the
     network's DNS while Shield can't be reached, and back when it can.
+    Name lookups by all programs go through systemd-resolved
+    (libnss-resolve, and /etc/resolv.conf linked to its stub resolver).

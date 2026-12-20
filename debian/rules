@@ -7,3 +7,7 @@
 # don't keep the executable bit).
 execute_after_dh_fixperms:
 	chmod 0755 debian/cannux-settings/usr/libexec/cannux/dns-watchdog
+
+# Apply the resolv.conf link at boot only (systemd-tmpfiles-setup), not when the package is
+# installed: inside an image build it would cut the build's own DNS.
+override_dh_installtmpfiles:

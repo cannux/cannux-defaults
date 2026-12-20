@@ -1,3 +1,14 @@
+cannux-defaults (0.1.3) juniper; urgency=medium
+
+  * cannux-settings: make every program use systemd-resolved. Depend on
+    libnss-resolve, so glibc lookups go to resolved whatever
+    /etc/resolv.conf contains, and link /etc/resolv.conf to resolved's
+    stub resolver at boot (tmpfiles.d), replacing a file left by an image
+    builder. Before this, programs such as curl and systemd-timesyncd
+    could not resolve names in the live image.
+
+ -- Cannux maintainers <maintainers@cannux.ca>  Sun, 20 Dec 2026 12:50:00 -0500
+
 cannux-defaults (0.1.2) juniper; urgency=medium
 
   * cannux-settings: install the DNS watchdog as executable. It was
