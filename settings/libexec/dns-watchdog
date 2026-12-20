@@ -1,0 +1,49 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Cannux DNS watchdog, run every minute by cannux-dns-watchdog.timer.
+#
+# Cannux resolves public names through CIRA Canadian Shield (see
+# /usr/lib/systemd/resolved.conf.d/50-cannux-shield.conf). Some networks block outside DNS
+# servers (hotel or captive-portal Wi-Fi, some workplaces). When none of Shield's servers can be
+# reached, this switches systemd-resolved to the network's own DNS by adding a runtime override;
+# when Shield is reachable again, it removes the override. It only restarts systemd-resolved when
+# the state changes.
+#
+# Reachability is a TCP connection to port 853 (DNS over TLS) or 53 on any Shield address.
+set -eu
+
+SERVERS=${CANNUX_DNS_SERVERS:-"149.112.121.20 149.112.122.20 2620:10a:80bb::20 2620:10a:80bc::20"}
+OVERRIDE=${CANNUX_DNS_OVERRIDE:-/run/systemd/resolved.conf.d/60-cannux-network-dns.conf}
+TIMEOUT=${CANNUX_DNS_TIMEOUT:-2}
+RESTART=${CANNUX_DNS_RESTART:-"systemctl try-restart systemd-resolved.service"}
+
+shield_reachable() {
+    local ip port
+    for ip in $SERVERS; do
+        for port in 853 53; do
+            # shellcheck disable=SC2016  # $1 and $2 are expanded by the inner bash
+            if timeout "$TIMEOUT" bash -c 'exec 3<>"/dev/tcp/$1/$2"' _ "$ip" "$port" 2>/dev/null; then
+                return 0
+            fi
+        done
+    done
+    return 1
+}
+
+if shield_reachable; then
+    if [ -e "$OVERRIDE" ]; then
+        rm -f "$OVERRIDE"
+        echo "Canadian Shield is reachable again: using it for DNS."
+        $RESTART
+    fi
+else
+    if [ ! -e "$OVERRIDE" ]; then
+        mkdir -p "$(dirname "$OVERRIDE")"
+        # Empty assignments clear the Shield servers and routing set in /usr/lib.
+        printf '%s\n' "# Written by cannux-dns-watchdog: Canadian Shield is unreachable." \
+            "# Removed automatically when it can be reached again." \
+            "[Resolve]" "DNS=" "Domains=" > "$OVERRIDE"
+        echo "Canadian Shield is unreachable: using the network's DNS until it returns."
+        $RESTART
+    fi
+fi

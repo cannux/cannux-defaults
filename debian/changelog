@@ -1,0 +1,11 @@
+cannux-defaults (0.1.0) juniper; urgency=medium
+
+  * Initial release for Cannux 0.1 (juniper).
+  * cannux-settings: Canada's official time (NRC) for systemd-timesyncd;
+    CIRA Canadian Shield (Protected) for public DNS in systemd-resolved,
+    with DNS over TLS when available and a watchdog timer that falls back
+    to the network's DNS while Shield is unreachable.
+  * cannux-minimal: metapackage for what every Cannux system includes,
+    starting with Cannux's base-files and cannux-settings.
+
+ -- Cannux maintainers <maintainers@cannux.ca>  Sun, 20 Dec 2026 10:30:00 -0500

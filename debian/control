@@ -1,0 +1,41 @@
+Source: cannux-defaults
+Section: metapackages
+Priority: optional
+Maintainer: Cannux maintainers <maintainers@cannux.ca>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.2
+Rules-Requires-Root: no
+Homepage: https://cannux.ca/
+Vcs-Git: https://github.com/cannux/cannux-defaults.git
+Vcs-Browser: https://github.com/cannux/cannux-defaults
+
+Package: cannux-minimal
+Architecture: all
+Depends: base-files (>= 13.8+deb13u8cannux1),
+         cannux-settings (= ${source:Version}),
+         ${misc:Depends}
+Description: what every Cannux system includes
+ This metapackage depends on the packages that every Cannux system has,
+ so the contents of a Cannux system are listed in one reviewable place.
+ .
+ For now it brings in Cannux's base-files, which identifies the system as
+ Cannux, and cannux-settings. The desktop and applications will be added
+ once the default desktop is chosen (decision 0002).
+
+Package: cannux-settings
+Section: admin
+Architecture: all
+Depends: systemd-timesyncd,
+         systemd-resolved,
+         ${misc:Depends}
+Description: Cannux default settings: Canadian time and DNS
+ Sets Cannux's defaults with drop-in files in /usr/lib, so no file owned by
+ another package is changed and every setting can be overridden in /etc:
+ .
+  * Time: systemd-timesyncd uses Canada's official time from the National
+    Research Council (time.nrc.ca, time.chu.nrc.ca), with Debian's pool as
+    the fallback.
+  * DNS: systemd-resolved sends public names to CIRA Canadian Shield
+    (Protected), encrypted with DNS over TLS when the network allows. The
+    network's DNS still answers local names. A timer switches to the
+    network's DNS while Shield can't be reached, and back when it can.

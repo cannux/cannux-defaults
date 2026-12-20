@@ -1,0 +1,14 @@
+#!/bin/sh
+set -e
+
+if [ "$1" = "remove" ] || [ "$1" = "purge" ]; then
+    # Drop the watchdog's runtime override, then reload the services without Cannux's settings.
+    rm -f /run/systemd/resolved.conf.d/60-cannux-network-dns.conf
+    if [ -d /run/systemd/system ]; then
+        deb-systemd-invoke try-restart systemd-timesyncd.service systemd-resolved.service >/dev/null || true
+    fi
+fi
+
+#DEBHELPER#
+
+exit 0

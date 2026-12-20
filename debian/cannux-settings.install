@@ -1,0 +1,5 @@
+settings/timesyncd/50-cannux-nrc.conf usr/lib/systemd/timesyncd.conf.d/
+settings/resolved/50-cannux-shield.conf usr/lib/systemd/resolved.conf.d/
+settings/libexec/dns-watchdog usr/libexec/cannux/
+settings/systemd/cannux-dns-watchdog.service usr/lib/systemd/system/
+settings/systemd/cannux-dns-watchdog.timer usr/lib/systemd/system/

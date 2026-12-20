@@ -1,0 +1,9 @@
+[Unit]
+Description=Switch DNS to the network's servers when Canadian Shield is unreachable
+Documentation=https://github.com/cannux/cannux-defaults
+After=network-online.target systemd-resolved.service
+ConditionPathExists=/usr/lib/systemd/resolved.conf.d/50-cannux-shield.conf
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/cannux/dns-watchdog

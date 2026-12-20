@@ -1,0 +1,12 @@
+#!/bin/sh
+set -e
+
+# Apply the new time and DNS settings to running services, without starting
+# ones the administrator has stopped.
+if [ "$1" = "configure" ] && [ -d /run/systemd/system ]; then
+    deb-systemd-invoke try-restart systemd-timesyncd.service systemd-resolved.service >/dev/null || true
+fi
+
+#DEBHELPER#
+
+exit 0

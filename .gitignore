@@ -1,0 +1,8 @@
+debian/.debhelper/
+debian/cannux-minimal/
+debian/cannux-settings/
+debian/files
+debian/*.substvars
+debian/debhelper-build-stamp
+dist/
+debian/*.debhelper
