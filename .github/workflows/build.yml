@@ -83,8 +83,16 @@ jobs:
           # patterns (which match nothing on Cannux) are cleared and the Debian release is named.
           # Test against the settings file from Debian's unattended-upgrades package.
           mkdir -p /tmp/uu /tmp/parts
-          (cd /tmp/uu && apt-get download unattended-upgrades && dpkg-deb -x unattended-upgrades_*.deb .)
-          cp /tmp/uu/etc/apt/apt.conf.d/50unattended-upgrades /tmp/pkg/etc/apt/apt.conf.d/52cannux-unattended-upgrades /tmp/parts/
+          # The package keeps a template of 50unattended-upgrades (installed into /etc by its
+          # postinst), so look for it wherever it is.
+          (cd /tmp/uu && apt-get download unattended-upgrades && dpkg-deb -x unattended-upgrades_*.deb root)
+          debian_settings=$(find /tmp/uu/root -type f -name '50unattended-upgrades*' | head -n 1)
+          if [ -z "$debian_settings" ]; then
+            echo "error: no 50unattended-upgrades in Debian's package:"; find /tmp/uu/root -type f; exit 1
+          fi
+          echo "Debian's settings: ${debian_settings#/tmp/uu/root}"
+          cp "$debian_settings" /tmp/parts/50unattended-upgrades
+          cp /tmp/pkg/etc/apt/apt.conf.d/52cannux-unattended-upgrades /tmp/parts/
           printf 'Dir::Etc::Parts "/tmp/parts";\nDir::Etc::main "/dev/null";\n' > /tmp/apt.conf
           APT_CONFIG=/tmp/apt.conf apt-config dump Unattended-Upgrade::Origins-Pattern APT::Periodic | tee /tmp/settings
           test "$(grep -c 'Origins-Pattern:: "origin=Debian,codename=trixie' /tmp/settings)" -eq 3
