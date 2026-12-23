@@ -43,7 +43,7 @@ jobs:
           fi
 
       - name: Shellcheck
-        run: shellcheck settings/libexec/dns-watchdog
+        run: shellcheck settings/libexec/dns-watchdog debian/cannux-settings.postinst debian/cannux-settings.postrm
 
       - name: Install build dependencies
         if: steps.source.outputs.present == 'true'
@@ -76,9 +76,43 @@ jobs:
           test -x /tmp/pkg/usr/libexec/cannux/dns-watchdog || { echo "error: dns-watchdog is not executable"; exit 1; }
           cat /tmp/pkg/usr/lib/systemd/timesyncd.conf.d/*.conf /tmp/pkg/usr/lib/systemd/resolved.conf.d/*.conf
 
+      - name: Check the update settings
+        if: steps.source.outputs.present == 'true'
+        run: |
+          # apt must read Cannux's update settings after Debian's, so Debian's codename-based
+          # patterns (which match nothing on Cannux) are cleared and the Debian release is named.
+          # Test against the settings file from Debian's unattended-upgrades package.
+          mkdir -p /tmp/uu /tmp/parts
+          (cd /tmp/uu && apt-get download unattended-upgrades && dpkg-deb -x unattended-upgrades_*.deb .)
+          cp /tmp/uu/etc/apt/apt.conf.d/50unattended-upgrades /tmp/pkg/etc/apt/apt.conf.d/52cannux-unattended-upgrades /tmp/parts/
+          printf 'Dir::Etc::Parts "/tmp/parts";\nDir::Etc::main "/dev/null";\n' > /tmp/apt.conf
+          APT_CONFIG=/tmp/apt.conf apt-config dump Unattended-Upgrade::Origins-Pattern APT::Periodic | tee /tmp/settings
+          test "$(grep -c 'Origins-Pattern:: "origin=Debian,codename=trixie' /tmp/settings)" -eq 3
+          if grep -q 'distro_codename' /tmp/settings; then echo "error: Debian's patterns were not cleared"; exit 1; fi
+          grep -q 'APT::Periodic::Unattended-Upgrade "1"' /tmp/settings
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: steps.source.outputs.present == 'true'
         with:
           name: cannux-defaults-debs
           path: dist/
           retention-days: 30
+
+  firewall:
+    # nft needs network administration rights even to check rules, which the build container
+    # doesn't have, so this runs on the runner itself, in a network namespace of its own.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - name: Check the firewall rules
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends nftables
+          # --check parses the rules without loading them; the namespace keeps the runner untouched.
+          sudo unshare --net nft --check --file settings/firewall/firewall.nft
+          # The rules a local file adds must also parse, with the example files in place.
+          sudo mkdir -p /etc/cannux/firewall.d
+          sudo cp settings/examples/*.nft /etc/cannux/firewall.d/
+          sudo unshare --net nft --check --file settings/firewall/firewall.nft

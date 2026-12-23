@@ -28,10 +28,13 @@ Architecture: all
 Depends: systemd-timesyncd,
          systemd-resolved,
          libnss-resolve,
+         locales,
+         unattended-upgrades,
+         nftables,
          ${misc:Depends}
-Description: Cannux default settings: Canadian time and DNS
- Sets Cannux's defaults with drop-in files in /usr/lib, so no file owned by
- another package is changed and every setting can be overridden in /etc:
+Description: Cannux default settings: time, DNS, languages, updates, firewall
+ Sets Cannux's defaults without changing any file another package ships,
+ and every setting can be overridden in /etc:
  .
   * Time: systemd-timesyncd uses Canada's official time from the National
     Research Council (time.nrc.ca, time.chu.nrc.ca), with Debian's pool as
@@ -42,3 +45,10 @@ Description: Cannux default settings: Canadian time and DNS
     network's DNS while Shield can't be reached, and back when it can.
     Name lookups by all programs go through systemd-resolved
     (libnss-resolve, and /etc/resolv.conf linked to its stub resolver).
+  * Languages: Canadian English and French are generated, with English
+    as the default (en_CA.UTF-8) until the installer lets people choose.
+  * Updates: Debian's security updates and stable point releases are
+    installed automatically, without restarting the computer.
+  * Firewall: incoming connections that nothing asked for are blocked.
+    Outgoing connections and their replies are allowed. Services are
+    opened with rules in /etc/cannux/firewall.d/.

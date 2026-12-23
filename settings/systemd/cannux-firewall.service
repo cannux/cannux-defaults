@@ -1,0 +1,22 @@
+[Unit]
+Description=Cannux firewall: block unsolicited incoming connections
+Documentation=https://github.com/cannux/cannux-defaults#firewall
+DefaultDependencies=no
+Wants=network-pre.target
+Before=network-pre.target shutdown.target
+# Step aside for a firewall the administrator chooses. Both rulesets would apply, and a
+# connection is blocked if either blocks it, so services opened there would stay closed here.
+Conflicts=shutdown.target nftables.service firewalld.service ufw.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+StandardInput=null
+ProtectSystem=full
+ProtectHome=true
+ExecStart=/usr/sbin/nft -f /usr/lib/cannux/firewall.nft
+ExecReload=/usr/sbin/nft -f /usr/lib/cannux/firewall.nft
+ExecStop=/usr/sbin/nft delete table inet cannux
+
+[Install]
+WantedBy=sysinit.target

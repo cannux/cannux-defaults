@@ -1,0 +1,4 @@
+# Allow incoming SSH connections. To use it:
+#   sudo cp /usr/share/doc/cannux-settings/examples/ssh.nft /etc/cannux/firewall.d/
+#   sudo systemctl reload cannux-firewall
+add rule inet cannux input tcp dport 22 accept

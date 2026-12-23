@@ -1,0 +1,24 @@
+// Cannux: install Debian's security and stable updates automatically.
+//
+// Debian's own settings (50unattended-upgrades) find the release by its codename. On Cannux
+// that is a Cannux codename (VERSION_CODENAME in /etc/os-release), which matches no Debian
+// archive, so they would install nothing. These lines name the Debian release instead. They
+// install the same updates as on Debian: security updates and stable point releases.
+//
+// For now these updates come directly from Debian and are not reviewed by Cannux. Once Cannux
+// runs its own package archive, updates will come from it after Cannux's checks, and these
+// lines will name the Cannux archive instead (decision 0005).
+//
+// The computer is never restarted automatically. To turn automatic updates off, add a file
+// that sorts after this one, such as /etc/apt/apt.conf.d/99local, containing:
+//   APT::Periodic::Unattended-Upgrade "0";
+
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+
+#clear Unattended-Upgrade::Origins-Pattern;
+Unattended-Upgrade::Origins-Pattern {
+	"origin=Debian,codename=trixie,label=Debian";
+	"origin=Debian,codename=trixie,label=Debian-Security";
+	"origin=Debian,codename=trixie-security,label=Debian-Security";
+};

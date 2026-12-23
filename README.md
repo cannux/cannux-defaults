@@ -13,7 +13,7 @@
   <a href="https://cannux.ca/fr/">Français</a>
 </p>
 
-> **Status: in progress.** `cannux-settings` (Canadian time and DNS) and the first version of `cannux-minimal` are in the Cannux test images. The desktop and applications come after decision 0002.
+> **Status: in progress.** `cannux-settings` (Canadian time and DNS; languages, automatic updates and a firewall from 0.2.0) and the first version of `cannux-minimal` are in the Cannux test images. The desktop and applications come after decision 0002.
 
 ## What it is
 
@@ -24,13 +24,13 @@ A metapackage that pulls in what a default Cannux install includes: the desktop 
 | Package | What it does |
 | --- | --- |
 | `cannux-minimal` | Metapackage: what every Cannux system includes. For now, Cannux's `base-files` and `cannux-settings`. |
-| `cannux-settings` | Cannux's default settings, as drop-in files in `/usr/lib` (see below). |
+| `cannux-settings` | Cannux's default settings (see below). |
 
 A desktop metapackage will follow once the default desktop is chosen (decision 0002).
 
 ## Default settings
 
-Every setting is a drop-in file in `/usr/lib`, so no file owned by another package is changed, and each one can be overridden with a file in `/etc`.
+No file that another package ships is changed, and each setting can be overridden or turned off in `/etc`. The reasons for each choice are in decisions [0004](https://github.com/cannux/cannux/blob/main/decisions/0004-default-network-settings.md) and [0005](https://github.com/cannux/cannux/blob/main/decisions/0005-baseline-system-defaults.md).
 
 **Time.** `systemd-timesyncd` sets the clock from Canada's official time, kept by the National Research Council: `time.nrc.ca` and `time.chu.nrc.ca`. Debian's pool remains the fallback. To use other servers, put your own `NTP=` line in `/etc/systemd/timesyncd.conf.d/`.
 
@@ -45,6 +45,32 @@ sudo systemctl disable --now cannux-dns-watchdog.timer
 printf '[Resolve]\nDNS=\nDomains=\n' | sudo tee /etc/systemd/resolved.conf.d/90-local.conf
 sudo systemctl restart systemd-resolved
 ```
+
+**Languages.** Canadian English and French (`en_CA.UTF-8`, `fr_CA.UTF-8`) are generated when the package is first installed, and English is the default until the installer lets people choose. Your own choices are kept: the package doesn't change them on upgrade. To switch to French: `sudo update-locale LANG=fr_CA.UTF-8`, then log in again.
+
+**Automatic updates.** `unattended-upgrades` installs Debian's security updates and stable point releases every day, the same updates it installs on Debian. The computer is never restarted automatically. Cannux's settings are in `/etc/apt/apt.conf.d/52cannux-unattended-upgrades`. They name the Debian release (`trixie`) because Debian's own settings use the system's codename, which on Cannux matches no Debian archive.
+
+> **For now, updates come directly from Debian and are not reviewed by Cannux.** This is temporary. Once Cannux runs its own package archive, updates will come from it, after Cannux's checks (signature, reproducible rebuild, public ledger, review of anything flagged), and these settings will name the Cannux archive instead. See [decision 0005](https://github.com/cannux/cannux/blob/main/decisions/0005-baseline-system-defaults.md#updates-before-and-after-the-cannux-archive).
+
+To turn automatic updates off:
+
+```sh
+echo 'APT::Periodic::Unattended-Upgrade "0";' | sudo tee /etc/apt/apt.conf.d/99local
+```
+
+### Firewall
+
+`cannux-firewall.service` blocks incoming connections that nothing on the computer asked for. Outgoing connections and their replies are allowed, and so are ping and the messages networks need to work. The rules are in their own nftables table (`inet cannux`), loaded from `/usr/lib/cannux/firewall.nft`, so rules added by other software stay in place.
+
+To allow a service, add a rule in `/etc/cannux/firewall.d/`. There are examples for SSH and for virtual machines or containers on this computer:
+
+```sh
+sudo cp /usr/share/doc/cannux-settings/examples/ssh.nft /etc/cannux/firewall.d/
+sudo systemctl reload cannux-firewall
+sudo nft list table inet cannux    # show the rules in use
+```
+
+Starting another firewall (`nftables.service` with your own `/etc/nftables.conf`, `firewalld` or `ufw`) stops Cannux's firewall, so only one decides. To turn it off without another one: `sudo systemctl disable --now cannux-firewall`.
 
 ## Building
 
@@ -72,7 +98,7 @@ Contributions are welcome. Please read the [contributing guide](https://github.c
 
 **cannux-defaults** : Métapaquet qui définit le bureau, les applications, les paramètres régionaux et les réglages par défaut de Cannux.
 
-> **État : en cours.** `cannux-settings` (heure et DNS canadiens) et la première version de `cannux-minimal` sont dans les images de test de Cannux. Le bureau et les applications suivront la décision 0002.
+> **État : en cours.** `cannux-settings` (heure et DNS canadiens; langues, mises à jour automatiques et pare-feu à partir de la 0.2.0) et la première version de `cannux-minimal` sont dans les images de test de Cannux. Le bureau et les applications suivront la décision 0002.
 
 #### Description
 
@@ -81,11 +107,17 @@ Un métapaquet qui installe ce qu'une installation par défaut de Cannux compren
 #### Paquets et réglages
 
 - `cannux-minimal` : métapaquet de ce que tout système Cannux comprend; pour l'instant, le `base-files` de Cannux et `cannux-settings`.
-- `cannux-settings` : réglages par défaut, sous forme de fichiers complémentaires dans `/usr/lib`, modifiables dans `/etc`.
+- `cannux-settings` : réglages par défaut, modifiables ou désactivables dans `/etc`.
 
 **Heure :** `systemd-timesyncd` utilise l'heure officielle du Canada, tenue par le Conseil national de recherches (`time.nrc.ca`, `time.chu.nrc.ca`), avec le réseau de serveurs de Debian en secours.
 
 **DNS :** `systemd-resolved` envoie les noms publics au [Bouclier canadien de l'ACEI](https://www.cira.ca/en/canadian-shield/configure/) (niveau Protégé), chiffrés avec DNS sur TLS lorsque le réseau le permet. Le DNS du réseau répond toujours à ses noms locaux. Si le Bouclier est injoignable, `cannux-dns-watchdog.timer` passe au DNS du réseau, puis revient au Bouclier dès qu'il est de nouveau joignable. Pour voir lequel est utilisé : `resolvectl status`.
+
+**Langues :** l'anglais et le français canadiens (`en_CA.UTF-8`, `fr_CA.UTF-8`) sont générés à la première installation du paquet, et l'anglais reste la langue par défaut jusqu'à ce que l'installateur permette de choisir. Vos choix sont conservés lors des mises à jour. Pour passer au français : `sudo update-locale LANG=fr_CA.UTF-8`, puis reconnectez-vous.
+
+**Mises à jour automatiques :** `unattended-upgrades` installe chaque jour les mises à jour de sécurité de Debian et ses versions intermédiaires stables, comme sur Debian. L'ordinateur n'est jamais redémarré automatiquement. Pour l'instant, ces mises à jour viennent directement de Debian, sans examen par Cannux; c'est temporaire. Lorsque Cannux exploitera sa propre archive de paquets, elles en viendront, après les vérifications de Cannux (voir la [décision 0005](https://github.com/cannux/cannux/blob/main/decisions/0005-baseline-system-defaults.md#les-mises-à-jour-avant-et-après-larchive-de-cannux)). Pour les désactiver : `echo 'APT::Periodic::Unattended-Upgrade "0";' | sudo tee /etc/apt/apt.conf.d/99local`.
+
+**Pare-feu :** `cannux-firewall.service` bloque les connexions entrantes que rien sur l'ordinateur n'a demandées. Les connexions sortantes et leurs réponses sont permises. Pour autoriser un service, ajoutez une règle dans `/etc/cannux/firewall.d/` (exemples pour SSH et les machines virtuelles dans `/usr/share/doc/cannux-settings/examples/`), puis `sudo systemctl reload cannux-firewall`. Démarrer un autre pare-feu (`nftables`, `firewalld` ou `ufw`) arrête celui de Cannux. Pour le désactiver : `sudo systemctl disable --now cannux-firewall`.
 
 #### Contribuer
 

@@ -1,0 +1,5 @@
+# Allow virtual machines and containers on this computer's own bridges (libvirt, LXC, Docker)
+# to reach it, for example for their DHCP and DNS. To use it:
+#   sudo cp /usr/share/doc/cannux-settings/examples/virtual-machines.nft /etc/cannux/firewall.d/
+#   sudo systemctl reload cannux-firewall
+add rule inet cannux input iifname { "virbr*", "lxcbr*", "docker*", "br-*" } accept

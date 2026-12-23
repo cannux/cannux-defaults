@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Cannux default firewall, loaded by cannux-firewall.service.
+#
+# Blocks incoming connections that nothing on this computer asked for. Outgoing connections,
+# and the replies to them, are allowed. Only this table is changed, so firewall rules added by
+# other software (Docker, libvirt) stay in place.
+#
+# Don't edit this file: it is replaced on upgrade. To allow an incoming service, put a rule in
+# /etc/cannux/firewall.d/ (examples in /usr/share/doc/cannux-settings/examples/), then run
+#   sudo systemctl reload cannux-firewall
+
+# Create the table if it doesn't exist, then delete it, so reloading starts from a clean table.
+table inet cannux
+delete table inet cannux
+
+table inet cannux {
+	chain input {
+		type filter hook input priority filter; policy drop;
+
+		# This computer talking to itself.
+		iif "lo" accept
+
+		# Replies to connections this computer started.
+		ct state established,related accept
+
+		# Ping and the ICMP messages networks need to work (IPv6 neighbour discovery, path MTU).
+		meta l4proto { icmp, ipv6-icmp } accept
+
+		ct state invalid drop
+
+		# DHCPv6 replies from the local router.
+		ip6 saddr fe80::/10 udp dport 546 accept
+	}
+}
+
+# Local rules, such as: add rule inet cannux input tcp dport 22 accept
+include "/etc/cannux/firewall.d/*.nft"
