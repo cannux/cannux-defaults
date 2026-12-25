@@ -32,6 +32,8 @@ Depends: systemd-timesyncd,
          unattended-upgrades,
          nftables,
          ${misc:Depends}
+Suggests: fastfetch,
+          cannux-artwork
 Description: Cannux default settings: time, DNS, languages, updates, firewall
  Sets Cannux's defaults without changing any file another package ships,
  and every setting can be overridden in /etc:
@@ -52,3 +54,5 @@ Description: Cannux default settings: time, DNS, languages, updates, firewall
   * Firewall: incoming connections that nothing asked for are blocked.
     Outgoing connections and their replies are allowed. Services are
     opened with rules in /etc/cannux/firewall.d/.
+  * fastfetch, if installed, shows the red Cannux maple leaf beside the
+    system information.

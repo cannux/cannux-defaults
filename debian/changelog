@@ -1,3 +1,11 @@
+cannux-defaults (0.3.0) juniper; urgency=medium
+
+  * cannux-settings: add fastfetch settings (/etc/xdg/fastfetch/config.jsonc)
+    that show the red Cannux maple leaf from cannux-artwork beside the system
+    information. Suggest fastfetch and cannux-artwork.
+
+ -- Cannux maintainers <maintainers@cannux.ca>  Fri, 25 Dec 2026 18:30:00 -0500
+
 cannux-defaults (0.2.0) juniper; urgency=medium
 
   * cannux-settings: generate Canadian English and French (en_CA.UTF-8,

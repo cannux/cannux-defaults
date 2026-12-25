@@ -76,6 +76,13 @@ jobs:
           test -x /tmp/pkg/usr/libexec/cannux/dns-watchdog || { echo "error: dns-watchdog is not executable"; exit 1; }
           cat /tmp/pkg/usr/lib/systemd/timesyncd.conf.d/*.conf /tmp/pkg/usr/lib/systemd/resolved.conf.d/*.conf
 
+      - name: Check the fastfetch settings
+        if: steps.source.outputs.present == 'true'
+        run: |
+          # The file is JSON with // comments; it must parse once they are removed.
+          python3 -c 'import json,re,sys; json.loads(re.sub(r"^\s*//.*$", "", open(sys.argv[1]).read(), flags=re.M))' \
+            /tmp/pkg/etc/xdg/fastfetch/config.jsonc
+
       - name: Check the update settings
         if: steps.source.outputs.present == 'true'
         run: |

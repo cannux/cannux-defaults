@@ -72,6 +72,10 @@ sudo nft list table inet cannux    # show the rules in use
 
 Starting another firewall (`nftables.service` with your own `/etc/nftables.conf`, `firewalld` or `ufw`) stops Cannux's firewall, so only one decides. To turn it off without another one: `sudo systemctl disable --now cannux-firewall`.
 
+### fastfetch
+
+If `fastfetch` is installed, it shows the red Cannux maple leaf (from `cannux-artwork`) beside the system information, with its labels in red. The settings are in `/etc/xdg/fastfetch/config.jsonc`; your own `~/.config/fastfetch/config.jsonc` replaces them. For narrow terminals there is a smaller leaf: `fastfetch --logo /usr/share/cannux/ascii/small-logo.txt`.
+
 ## Building
 
 ```sh
@@ -118,6 +122,8 @@ Un métapaquet qui installe ce qu'une installation par défaut de Cannux compren
 **Mises à jour automatiques :** `unattended-upgrades` installe chaque jour les mises à jour de sécurité de Debian et ses versions intermédiaires stables, comme sur Debian. L'ordinateur n'est jamais redémarré automatiquement. Pour l'instant, ces mises à jour viennent directement de Debian, sans examen par Cannux; c'est temporaire. Lorsque Cannux exploitera sa propre archive de paquets, elles en viendront, après les vérifications de Cannux (voir la [décision 0005](https://github.com/cannux/cannux/blob/main/decisions/0005-baseline-system-defaults.md#les-mises-à-jour-avant-et-après-larchive-de-cannux)). Pour les désactiver : `echo 'APT::Periodic::Unattended-Upgrade "0";' | sudo tee /etc/apt/apt.conf.d/99local`.
 
 **Pare-feu :** `cannux-firewall.service` bloque les connexions entrantes que rien sur l'ordinateur n'a demandées. Les connexions sortantes et leurs réponses sont permises. Pour autoriser un service, ajoutez une règle dans `/etc/cannux/firewall.d/` (exemples pour SSH et les machines virtuelles dans `/usr/share/doc/cannux-settings/examples/`), puis `sudo systemctl reload cannux-firewall`. Démarrer un autre pare-feu (`nftables`, `firewalld` ou `ufw`) arrête celui de Cannux. Pour le désactiver : `sudo systemctl disable --now cannux-firewall`.
+
+**fastfetch :** s'il est installé, `fastfetch` affiche la feuille d'érable rouge de Cannux (de `cannux-artwork`) à côté des informations du système. Les réglages sont dans `/etc/xdg/fastfetch/config.jsonc`; votre propre `~/.config/fastfetch/config.jsonc` les remplace. Pour les terminaux étroits, une feuille plus petite : `fastfetch --logo /usr/share/cannux/ascii/small-logo.txt`.
 
 #### Contribuer
 

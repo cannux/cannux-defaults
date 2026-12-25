@@ -1,0 +1,22 @@
+// Cannux's fastfetch settings: the red maple leaf from cannux-artwork beside the system
+// information. Installed by cannux-settings as /etc/xdg/fastfetch/config.jsonc, which fastfetch
+// reads when you have no settings of your own.
+//
+// To change them, create ~/.config/fastfetch/config.jsonc (fastfetch --gen-config writes one to
+// start from). For narrow terminals there is a smaller leaf:
+//   fastfetch --logo /usr/share/cannux/ascii/small-logo.txt
+{
+    "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+    "logo": {
+        "type": "file",
+        "source": "/usr/share/cannux/ascii/logo.txt",
+        "color": { "1": "red" }
+    },
+    "display": {
+        "color": { "keys": "red" }
+    },
+    "modules": [
+        "title", "separator", "os", "host", "kernel", "uptime", "packages", "shell",
+        "terminal", "cpu", "gpu", "memory", "disk", "locale", "break", "colors"
+    ]
+}

@@ -7,3 +7,4 @@ settings/tmpfiles/cannux-resolv.conf usr/lib/tmpfiles.d/
 settings/firewall/firewall.nft usr/lib/cannux/
 settings/systemd/cannux-firewall.service usr/lib/systemd/system/
 settings/apt/52cannux-unattended-upgrades etc/apt/apt.conf.d/
+settings/fastfetch/config.jsonc etc/xdg/fastfetch/
