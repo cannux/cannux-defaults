@@ -30,18 +30,19 @@ A desktop metapackage will follow once the default desktop is chosen (decision 0
 
 ## Default settings
 
-No file that another package ships is changed, and each setting can be overridden or turned off in `/etc`. The reasons for each choice are in decisions [0004](https://github.com/cannux/cannux/blob/main/decisions/0004-default-network-settings.md) and [0005](https://github.com/cannux/cannux/blob/main/decisions/0005-baseline-system-defaults.md).
+No file that another package ships is changed, and each setting can be overridden or turned off in `/etc`. The reasons for each choice are in decisions [0004](https://github.com/cannux/cannux/blob/main/decisions/0004-default-network-settings.md), [0005](https://github.com/cannux/cannux/blob/main/decisions/0005-baseline-system-defaults.md) and [0006](https://github.com/cannux/cannux/blob/main/decisions/0006-dns-with-networkmanager.md).
 
 **Time.** `systemd-timesyncd` sets the clock from Canada's official time, kept by the National Research Council: `time.nrc.ca` and `time.chu.nrc.ca`. Debian's pool remains the fallback. To use other servers, put your own `NTP=` line in `/etc/systemd/timesyncd.conf.d/`.
 
 **DNS.** `systemd-resolved` sends public names to [CIRA Canadian Shield](https://www.cira.ca/en/canadian-shield/configure/) (Protected), run by the Canadian Internet Registration Authority, the `.ca` registry. Protected blocks known malware, phishing and botnet domains. Lookups are encrypted with DNS over TLS when the network allows it. The network's own DNS still answers its local names.
 
-Some networks block outside DNS servers, such as hotel Wi-Fi with a sign-in page, or some workplaces. `cannux-dns-watchdog.timer` checks every minute: when Shield can't be reached, it switches to the network's DNS, and when Shield is back, it switches back. While Shield is in use, it also keeps network links from acting as DNS *default routes*, so public names aren't sent to the network's DNS as well. The public resolvers compiled into systemd are never used (`FallbackDNS=` is empty). To see which is in use: `resolvectl query cannux.ca` shows whether the answer came from the Global servers (Shield) or a link.
+Some networks block outside DNS servers, such as hotel Wi-Fi with a sign-in page, or some workplaces. `cannux-dns-watchdog.timer` checks every minute: when Shield can't be reached, it switches to the network's DNS, and when Shield is back, it switches back. While Shield is in use, it also keeps network links from acting as DNS *default routes*, so public names aren't sent to the network's DNS as well. With NetworkManager, a dispatcher script (`/usr/lib/NetworkManager/dispatcher.d/90-cannux-dns`) also runs the watchdog as soon as a connection comes up or changes, because NetworkManager makes each link it brings up a default route again ([decision 0006](https://github.com/cannux/cannux/blob/main/decisions/0006-dns-with-networkmanager.md)). The public resolvers compiled into systemd are never used (`FallbackDNS=` is empty). To see which is in use: `resolvectl query cannux.ca` shows whether the answer came from the Global servers (Shield) or a link.
 
 To stop using Shield:
 
 ```sh
 sudo systemctl disable --now cannux-dns-watchdog.timer
+sudo touch /etc/NetworkManager/dispatcher.d/90-cannux-dns   # if NetworkManager is installed
 printf '[Resolve]\nDNS=\nDomains=\n' | sudo tee /etc/systemd/resolved.conf.d/90-local.conf
 sudo systemctl restart systemd-resolved
 ```
@@ -115,7 +116,7 @@ Un métapaquet qui installe ce qu'une installation par défaut de Cannux compren
 
 **Heure :** `systemd-timesyncd` utilise l'heure officielle du Canada, tenue par le Conseil national de recherches (`time.nrc.ca`, `time.chu.nrc.ca`), avec le réseau de serveurs de Debian en secours.
 
-**DNS :** `systemd-resolved` envoie les noms publics au [Bouclier canadien de l'ACEI](https://www.cira.ca/en/canadian-shield/configure/) (niveau Protégé), chiffrés avec DNS sur TLS lorsque le réseau le permet. Le DNS du réseau répond toujours à ses noms locaux. Si le Bouclier est injoignable, `cannux-dns-watchdog.timer` passe au DNS du réseau, puis revient au Bouclier dès qu'il est de nouveau joignable. Pour voir lequel est utilisé : `resolvectl status`.
+**DNS :** `systemd-resolved` envoie les noms publics au [Bouclier canadien de l'ACEI](https://www.cira.ca/en/canadian-shield/configure/) (niveau Protégé), chiffrés avec DNS sur TLS lorsque le réseau le permet. Le DNS du réseau répond toujours à ses noms locaux. Si le Bouclier est injoignable, `cannux-dns-watchdog.timer` passe au DNS du réseau, puis revient au Bouclier dès qu'il est de nouveau joignable. Avec NetworkManager, un script de répartition (`/usr/lib/NetworkManager/dispatcher.d/90-cannux-dns`) lance aussi ce service dès qu'une connexion s'active ou change ([décision 0006](https://github.com/cannux/cannux/blob/main/decisions/0006-dns-with-networkmanager.md#0006-garder-les-réglages-dns-de-cannux-avec-networkmanager)). Pour voir lequel est utilisé : `resolvectl status`.
 
 **Langues :** l'anglais et le français canadiens (`en_CA.UTF-8`, `fr_CA.UTF-8`) sont générés à la première installation du paquet, et l'anglais reste la langue par défaut jusqu'à ce que l'installateur permette de choisir. Vos choix sont conservés lors des mises à jour. Pour passer au français : `sudo update-locale LANG=fr_CA.UTF-8`, puis reconnectez-vous.
 

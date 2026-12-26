@@ -1,3 +1,18 @@
+cannux-defaults (0.4.0) juniper; urgency=medium
+
+  * cannux-settings: add a NetworkManager dispatcher script that runs the DNS
+    watchdog as soon as NetworkManager brings up, reapplies or changes a
+    connection, and again five seconds later. NetworkManager marks each link
+    it brings up as a DNS default route, which would send public names to
+    the network's DNS as well as to Canadian Shield until the watchdog's
+    next timed run.
+  * cannux-settings: tell NetworkManager to hand its DNS servers to
+    systemd-resolved (/usr/lib/NetworkManager/conf.d/50-cannux-dns.conf).
+  * Test the dispatcher script in CI.
+  * Decision 0006 records this.
+
+ -- Cannux maintainers <maintainers@cannux.ca>  Sat, 26 Dec 2026 10:30:00 -0500
+
 cannux-defaults (0.3.0) juniper; urgency=medium
 
   * cannux-settings: add fastfetch settings (/etc/xdg/fastfetch/config.jsonc)

@@ -47,6 +47,8 @@ Description: Cannux default settings: time, DNS, languages, updates, firewall
     network's DNS while Shield can't be reached, and back when it can.
     Name lookups by all programs go through systemd-resolved
     (libnss-resolve, and /etc/resolv.conf linked to its stub resolver).
+    With NetworkManager, the switch also runs as soon as a connection
+    changes.
   * Languages: Canadian English and French are generated, with English
     as the default (en_CA.UTF-8) until the installer lets people choose.
   * Updates: Debian's security updates and stable point releases are

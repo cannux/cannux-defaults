@@ -1,0 +1,32 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Cannux: run the DNS watchdog as soon as NetworkManager changes a connection.
+#
+# When NetworkManager brings a connection up, it marks the link as a DNS "default route" in
+# systemd-resolved, so public names would go to the network's DNS as well as to Canadian Shield.
+# cannux-dns-watchdog undoes that while Shield is reachable, but its timer runs only once a
+# minute. This runs it right away instead, and once more a few seconds later in case
+# NetworkManager's DNS settings reach systemd-resolved after this script starts. The timer stays
+# as a backup. See decision 0006.
+#
+# NetworkManager-dispatcher runs this with the interface and the action as arguments. To turn it
+# off, create an empty file of the same name in /etc/NetworkManager/dispatcher.d/.
+
+case "$2" in
+    up|vpn-up|reapply|dhcp4-change|dhcp6-change|connectivity-change|dns-change) ;;
+    *) exit 0 ;;
+esac
+
+# Nothing to do if the watchdog isn't installed (cannux-settings removed but not purged).
+[ -x "${CANNUX_DNS_WATCHDOG:-/usr/libexec/cannux/dns-watchdog}" ] || exit 0
+
+# --no-block: don't hold up NetworkManager while the watchdog checks whether Shield is reachable.
+systemctl start --no-block cannux-dns-watchdog.service || true
+
+# The second run. If one is already waiting, systemd-run fails because the unit name is taken,
+# which is fine: that run will happen anyway.
+systemd-run --quiet --no-block --collect --unit=cannux-dns-watchdog-recheck \
+    --on-active=5s --timer-property=AccuracySec=1s \
+    systemctl start --no-block cannux-dns-watchdog.service >/dev/null 2>&1 || true
+
+exit 0

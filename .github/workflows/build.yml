@@ -43,7 +43,12 @@ jobs:
           fi
 
       - name: Shellcheck
-        run: shellcheck settings/libexec/dns-watchdog debian/cannux-settings.postinst debian/cannux-settings.postrm
+        run: |
+          shellcheck settings/libexec/dns-watchdog settings/networkmanager/90-cannux-dns \
+            tests/*.sh debian/cannux-settings.postinst debian/cannux-settings.postrm
+
+      - name: Test the NetworkManager dispatcher script
+        run: sh tests/test-networkmanager-dispatcher.sh
 
       - name: Install build dependencies
         if: steps.source.outputs.present == 'true'
@@ -74,6 +79,9 @@ jobs:
           mkdir -p /tmp/pkg && dpkg-deb -x dist/cannux-settings_*.deb /tmp/pkg
           # The watchdog must be installed executable, or its service fails on every run.
           test -x /tmp/pkg/usr/libexec/cannux/dns-watchdog || { echo "error: dns-watchdog is not executable"; exit 1; }
+          # NetworkManager-dispatcher skips scripts that aren't executable, or are writable by others.
+          test "$(stat -c %a /tmp/pkg/usr/lib/NetworkManager/dispatcher.d/90-cannux-dns)" = 755 \
+            || { echo "error: the NetworkManager dispatcher script must be mode 755"; exit 1; }
           cat /tmp/pkg/usr/lib/systemd/timesyncd.conf.d/*.conf /tmp/pkg/usr/lib/systemd/resolved.conf.d/*.conf
 
       - name: Check the fastfetch settings
