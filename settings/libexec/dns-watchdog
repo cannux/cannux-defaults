@@ -6,10 +6,15 @@
 # /usr/lib/systemd/resolved.conf.d/50-cannux-shield.conf). Some networks block outside DNS
 # servers (hotel or captive-portal Wi-Fi, some workplaces). When none of Shield's servers can be
 # reached, this switches systemd-resolved to the network's own DNS by adding a runtime override;
-# when Shield is reachable again, it removes the override. It only restarts systemd-resolved when
-# the state changes.
+# when Shield is reachable again, it removes the override. It only reloads systemd-resolved when
+# the state changes. A reload re-reads the settings without stopping the service, so name lookups
+# continue and the DNS servers network managers gave it are kept; restarting instead, several times
+# in a row while a network comes up, could hit systemd's limit on restarts and leave it stopped.
 #
-# Reachability is a TCP connection to port 853 (DNS over TLS) or 53 on any Shield address.
+# Reachability is a TCP connection to port 853 (DNS over TLS) or 53 on any Shield address. With no
+# default route at all, the computer is offline rather than on a network that blocks Shield, so the
+# current state is kept: otherwise every start, before the network is up, would switch to the
+# network's DNS and back.
 #
 # Network links also matter: systemd-resolved sends a public name to every link marked as a DNS
 # "default route" as well as to Shield, and uses the first answer. So while Shield is in use, this
@@ -21,13 +26,25 @@ set -eu
 SERVERS=${CANNUX_DNS_SERVERS:-"149.112.121.20 149.112.122.20 2620:10a:80bb::20 2620:10a:80bc::20"}
 OVERRIDE=${CANNUX_DNS_OVERRIDE:-/run/systemd/resolved.conf.d/60-cannux-network-dns.conf}
 TIMEOUT=${CANNUX_DNS_TIMEOUT:-2}
-RESTART=${CANNUX_DNS_RESTART:-"systemctl try-restart systemd-resolved.service"}
+PORTS=${CANNUX_DNS_PORTS:-"853 53"}
+RELOAD=${CANNUX_DNS_RELOAD:-"systemctl try-reload-or-restart systemd-resolved.service"}
 RESOLVECTL=${CANNUX_DNS_RESOLVECTL:-resolvectl}
+ROUTES_V4=${CANNUX_DNS_ROUTES_V4:-/proc/net/route}
+ROUTES_V6=${CANNUX_DNS_ROUTES_V6:-/proc/net/ipv6_route}
+
+# True if the kernel has a default route (IPv4 or IPv6) through a network interface. The kernel's
+# own tables are read directly, so this works whether or not iproute2 is installed.
+has_default_route() {
+    # IPv4: destination and mask 00000000, after the header line.
+    awk 'NR > 1 && $2 == "00000000" && $8 == "00000000" { found = 1 } END { exit !found }' "$ROUTES_V4" 2>/dev/null && return 0
+    # IPv6: destination ::/0 on a device other than lo (lo carries the kernel's unreachable route).
+    awk '$1 == "00000000000000000000000000000000" && $2 == "00" && $10 != "lo" { found = 1 } END { exit !found }' "$ROUTES_V6" 2>/dev/null
+}
 
 shield_reachable() {
     local ip port
     for ip in $SERVERS; do
-        for port in 853 53; do
+        for port in $PORTS; do
             # shellcheck disable=SC2016  # $1 and $2 are expanded by the inner bash
             if timeout "$TIMEOUT" bash -c 'exec 3<>"/dev/tcp/$1/$2"' _ "$ip" "$port" 2>/dev/null; then
                 return 0
@@ -46,11 +63,13 @@ set_links_default_route() {
     done
 }
 
-if shield_reachable; then
+if ! has_default_route; then
+    : # Offline: keep the current state (see above).
+elif shield_reachable; then
     if [ -e "$OVERRIDE" ]; then
         rm -f "$OVERRIDE"
         echo "Canadian Shield is reachable again: using it for DNS."
-        $RESTART
+        $RELOAD
     fi
 else
     if [ ! -e "$OVERRIDE" ]; then
@@ -60,7 +79,7 @@ else
             "# Removed automatically when it can be reached again." \
             "[Resolve]" "DNS=" "Domains=" > "$OVERRIDE"
         echo "Canadian Shield is unreachable: using the network's DNS until it returns."
-        $RESTART
+        $RELOAD
     fi
 fi
 

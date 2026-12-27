@@ -50,6 +50,9 @@ jobs:
       - name: Test the NetworkManager dispatcher script
         run: sh tests/test-networkmanager-dispatcher.sh
 
+      - name: Test the DNS watchdog
+        run: sh tests/test-dns-watchdog.sh
+
       - name: Install build dependencies
         if: steps.source.outputs.present == 'true'
         run: mk-build-deps --install --remove --tool "apt-get -y --no-install-recommends" debian/control

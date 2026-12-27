@@ -1,3 +1,17 @@
+cannux-defaults (0.5.1) juniper; urgency=medium
+
+  * cannux-settings: the DNS watchdog reloads systemd-resolved instead of
+    restarting it. A restart dropped the DNS servers NetworkManager had
+    given it, and several in a row while a network came up could hit
+    systemd's restart limit and leave name resolution stopped, which the
+    desktop test image showed.
+  * cannux-settings: with no default route, the watchdog keeps the current
+    DNS mode, so being offline at start-up no longer switches to the
+    network's DNS and back.
+  * Test the DNS watchdog in CI.
+
+ -- Cannux maintainers <maintainers@cannux.ca>  Sun, 27 Dec 2026 10:30:00 -0500
+
 cannux-defaults (0.5.0) juniper; urgency=medium
 
   * cannux-settings: add kernel and network hardening settings Debian
