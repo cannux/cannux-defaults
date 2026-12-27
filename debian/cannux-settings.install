@@ -10,3 +10,4 @@ settings/apt/52cannux-unattended-upgrades etc/apt/apt.conf.d/
 settings/fastfetch/config.jsonc etc/xdg/fastfetch/
 settings/networkmanager/90-cannux-dns usr/lib/NetworkManager/dispatcher.d/
 settings/networkmanager/50-cannux-dns.conf usr/lib/NetworkManager/conf.d/
+settings/sysctl/60-cannux-hardening.conf usr/lib/sysctl.d/

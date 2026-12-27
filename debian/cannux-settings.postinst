@@ -22,6 +22,8 @@ if [ "$1" = "configure" ]; then
     # ones the administrator has stopped.
     if [ -d /run/systemd/system ]; then
         deb-systemd-invoke try-restart systemd-timesyncd.service systemd-resolved.service >/dev/null || true
+        # Apply the kernel hardening settings now rather than at the next restart.
+        deb-systemd-invoke restart systemd-sysctl.service >/dev/null || true
     fi
 fi
 

@@ -13,7 +13,7 @@
   <a href="https://cannux.ca/fr/">Français</a>
 </p>
 
-> **Status: in progress.** `cannux-settings` (Canadian time and DNS; languages, automatic updates and a firewall from 0.2.0) and the first version of `cannux-minimal` are in the Cannux test images. The desktop and applications come after decision 0002.
+> **Status: in progress.** `cannux-settings` (Canadian time and DNS; languages, automatic updates and a firewall from 0.2.0; kernel hardening from 0.5.0) and the first version of `cannux-minimal` are in the Cannux test images. The desktop and applications come after decision 0002.
 
 ## What it is
 
@@ -73,6 +73,28 @@ sudo nft list table inet cannux    # show the rules in use
 
 Starting another firewall (`nftables.service` with your own `/etc/nftables.conf`, `firewalld` or `ufw`) stops Cannux's firewall, so only one decides. To turn it off without another one: `sudo systemctl disable --now cannux-firewall`.
 
+### Kernel hardening
+
+`/usr/lib/sysctl.d/60-cannux-hardening.conf` adds kernel settings that Debian doesn't have, recommended by the Kernel Self-Protection Project and chosen because they don't get in the way of ordinary use ([decision 0007](https://github.com/cannux/cannux/blob/main/decisions/0007-kernel-hardening.md)):
+
+| Setting | What it does |
+|---|---|
+| `kernel.kptr_restrict = 1` | Hides kernel memory addresses from programs. Administrators still see them through `sudo`. |
+| `kernel.yama.ptrace_scope = 1` | A program can only inspect or control its own child processes. Debuggers still work on programs they start; attaching to a running program needs `sudo`. |
+| `net.core.bpf_jit_harden = 2` | Hardens the kernel's BPF compiler against JIT spraying. |
+| `dev.tty.ldisc_autoload = 0` | Rarely used terminal drivers are no longer loaded on request. |
+| `fs.protected_fifos = 2` | Programs can't be tricked into writing to a pipe another user created in a shared folder such as `/tmp`. |
+| `net.ipv4.conf.*.accept_redirects`, `secure_redirects`, `send_redirects`, `net.ipv6.conf.*.accept_redirects` `= 0` | Ignores ICMP redirects, which let another machine on the network change your routes, and never sends them. |
+
+To change one, put it in a file in `/etc/sysctl.d/` such as `99-local.conf`, then run `sudo sysctl --system`. For example, to attach a debugger to running programs without `sudo`:
+
+```
+echo 'kernel.yama.ptrace_scope = 0' | sudo tee /etc/sysctl.d/99-local.conf
+sudo sysctl --system
+```
+
+To turn all of them off, create an empty `/etc/sysctl.d/60-cannux-hardening.conf` and restart.
+
 ### fastfetch
 
 If `fastfetch` is installed, it shows the red Cannux maple leaf (from `cannux-artwork`) beside the system information, with its labels in red. The settings are in `/etc/xdg/fastfetch/config.jsonc`; your own `~/.config/fastfetch/config.jsonc` replaces them. For narrow terminals there is a smaller leaf: `fastfetch --logo /usr/share/cannux/ascii/small-logo.txt`.
@@ -103,7 +125,7 @@ Contributions are welcome. Please read the [contributing guide](https://github.c
 
 **cannux-defaults** : Métapaquet qui définit le bureau, les applications, les paramètres régionaux et les réglages par défaut de Cannux.
 
-> **État : en cours.** `cannux-settings` (heure et DNS canadiens; langues, mises à jour automatiques et pare-feu à partir de la 0.2.0) et la première version de `cannux-minimal` sont dans les images de test de Cannux. Le bureau et les applications suivront la décision 0002.
+> **État : en cours.** `cannux-settings` (heure et DNS canadiens; langues, mises à jour automatiques et pare-feu à partir de la 0.2.0; durcissement du noyau à partir de la 0.5.0) et la première version de `cannux-minimal` sont dans les images de test de Cannux. Le bureau et les applications suivront la décision 0002.
 
 #### Description
 
@@ -123,6 +145,8 @@ Un métapaquet qui installe ce qu'une installation par défaut de Cannux compren
 **Mises à jour automatiques :** `unattended-upgrades` installe chaque jour les mises à jour de sécurité de Debian et ses versions intermédiaires stables, comme sur Debian. L'ordinateur n'est jamais redémarré automatiquement. Pour l'instant, ces mises à jour viennent directement de Debian, sans examen par Cannux; c'est temporaire. Lorsque Cannux exploitera sa propre archive de paquets, elles en viendront, après les vérifications de Cannux (voir la [décision 0005](https://github.com/cannux/cannux/blob/main/decisions/0005-baseline-system-defaults.md#les-mises-à-jour-avant-et-après-larchive-de-cannux)). Pour les désactiver : `echo 'APT::Periodic::Unattended-Upgrade "0";' | sudo tee /etc/apt/apt.conf.d/99local`.
 
 **Pare-feu :** `cannux-firewall.service` bloque les connexions entrantes que rien sur l'ordinateur n'a demandées. Les connexions sortantes et leurs réponses sont permises. Pour autoriser un service, ajoutez une règle dans `/etc/cannux/firewall.d/` (exemples pour SSH et les machines virtuelles dans `/usr/share/doc/cannux-settings/examples/`), puis `sudo systemctl reload cannux-firewall`. Démarrer un autre pare-feu (`nftables`, `firewalld` ou `ufw`) arrête celui de Cannux. Pour le désactiver : `sudo systemctl disable --now cannux-firewall`.
+
+**Durcissement du noyau :** `/usr/lib/sysctl.d/60-cannux-hardening.conf` ajoute des réglages du noyau que Debian n'a pas : les adresses mémoire du noyau sont cachées aux programmes, un programme ne peut inspecter que ses propres processus enfants (`kernel.yama.ptrace_scope = 1`; un débogueur fonctionne toujours sur les programmes qu'il lance), les redirections ICMP sont ignorées, et d'autres ([décision 0007](https://github.com/cannux/cannux/blob/main/decisions/0007-kernel-hardening.md#0007-durcissement-du-noyau-par-défaut)). Pour en changer un, mettez-le dans un fichier de `/etc/sysctl.d/`, comme `99-local.conf`, puis `sudo sysctl --system`. Pour tous les désactiver, créez un fichier `/etc/sysctl.d/60-cannux-hardening.conf` vide et redémarrez.
 
 **fastfetch :** s'il est installé, `fastfetch` affiche la feuille d'érable rouge de Cannux (de `cannux-artwork`) à côté des informations du système. Les réglages sont dans `/etc/xdg/fastfetch/config.jsonc`; votre propre `~/.config/fastfetch/config.jsonc` les remplace. Pour les terminaux étroits, une feuille plus petite : `fastfetch --logo /usr/share/cannux/ascii/small-logo.txt`.
 

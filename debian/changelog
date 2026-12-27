@@ -1,3 +1,15 @@
+cannux-defaults (0.5.0) juniper; urgency=medium
+
+  * cannux-settings: add kernel and network hardening settings Debian
+    doesn't have (/usr/lib/sysctl.d/60-cannux-hardening.conf): hide kernel
+    addresses, restrict ptrace to child processes, harden the BPF JIT, stop
+    loading rare terminal line disciplines on request, protect pipes in
+    shared folders, and ignore and never send ICMP redirects. Applied on
+    installation and at every start. Decision 0007 records this.
+  * Check in CI that every setting exists in the kernel.
+
+ -- Cannux maintainers <maintainers@cannux.ca>  Sun, 27 Dec 2026 09:00:00 -0500
+
 cannux-defaults (0.4.0) juniper; urgency=medium
 
   * cannux-settings: add a NetworkManager dispatcher script that runs the DNS

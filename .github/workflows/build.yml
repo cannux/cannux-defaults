@@ -50,6 +50,11 @@ jobs:
       - name: Test the NetworkManager dispatcher script
         run: sh tests/test-networkmanager-dispatcher.sh
 
+      - name: Check the kernel hardening settings exist
+        # Reads /proc/sys only. The runner's kernel is Ubuntu's, close enough to Debian's for
+        # these settings; the boot test checks the values in the Cannux image itself.
+        run: sh tests/check-sysctl.sh
+
       - name: Install build dependencies
         if: steps.source.outputs.present == 'true'
         run: mk-build-deps --install --remove --tool "apt-get -y --no-install-recommends" debian/control
