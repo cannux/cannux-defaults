@@ -50,11 +50,6 @@ jobs:
       - name: Test the NetworkManager dispatcher script
         run: sh tests/test-networkmanager-dispatcher.sh
 
-      - name: Check the kernel hardening settings exist
-        # Reads /proc/sys only. The runner's kernel is Ubuntu's, close enough to Debian's for
-        # these settings; the boot test checks the values in the Cannux image itself.
-        run: sh tests/check-sysctl.sh
-
       - name: Install build dependencies
         if: steps.source.outputs.present == 'true'
         run: mk-build-deps --install --remove --tool "apt-get -y --no-install-recommends" debian/control
@@ -128,7 +123,9 @@ jobs:
 
   firewall:
     # nft needs network administration rights even to check rules, which the build container
-    # doesn't have, so this runs on the runner itself, in a network namespace of its own.
+    # doesn't have, so this runs on the runner itself, in a network namespace of its own. The
+    # kernel settings check runs here too: a container doesn't see host-wide settings such as
+    # net.core.bpf_jit_harden.
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -144,3 +141,8 @@ jobs:
           sudo mkdir -p /etc/cannux/firewall.d
           sudo cp settings/examples/*.nft /etc/cannux/firewall.d/
           sudo unshare --net nft --check --file settings/firewall/firewall.nft
+
+      - name: Check the kernel hardening settings exist
+        # Reads /proc/sys only, changing nothing. The runner's kernel is Ubuntu's, close enough to
+        # Debian's for these settings; the boot test checks the values in the Cannux image itself.
+        run: sh tests/check-sysctl.sh
