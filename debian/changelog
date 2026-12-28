@@ -1,3 +1,18 @@
+cannux-defaults (0.7.0) juniper; urgency=medium
+
+  * Add cannux-desktop, the desktop edition (decision 0008): NetworkManager,
+    PipeWire sound with Bluetooth audio, power profiles, Bluetooth, printing
+    with CUPS (driverless, over the network and USB), Firefox ESR and
+    Chromium with French, English and French spelling dictionaries, and
+    Plymouth. It lets mDNS through the firewall, so printers on the local
+    network appear by themselves.
+  * Add cannux-firmware (decision 0009): firmware for common Wi-Fi,
+    Bluetooth, graphics and sound hardware, and CPU microcode for AMD and
+    Intel processors. cannux-desktop recommends it.
+  * Check the mDNS firewall rule in CI.
+
+ -- Cannux maintainers <maintainers@cannux.ca>  Mon, 28 Dec 2026 09:30:00 -0500
+
 cannux-defaults (0.6.0) juniper; urgency=medium
 
   * cannux-minimal: depend on apparmor. Debian's kernel has AppArmor turned

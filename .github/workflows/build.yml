@@ -143,6 +143,8 @@ jobs:
           # The rules a local file adds must also parse, with the example files in place.
           sudo mkdir -p /etc/cannux/firewall.d
           sudo cp settings/examples/*.nft /etc/cannux/firewall.d/
+          # And with the desktop edition's mDNS rule (cannux-desktop).
+          sudo cp settings/firewall/50-cannux-desktop-mdns.nft /etc/cannux/firewall.d/
           sudo unshare --net nft --check --file settings/firewall/firewall.nft
 
       - name: Check the kernel hardening settings exist

@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Cannux desktop: let in mDNS (multicast DNS, UDP port 5353), which printers, scanners and other
+# devices on the local network use to announce themselves. Without it, printers wouldn't appear on
+# their own. mDNS only travels on the local network: routers don't forward it.
+#
+# Installed by cannux-desktop (decision 0008). Delete this file, or edit it, to change that; dpkg
+# keeps your change on upgrade. Then run: sudo systemctl reload cannux-firewall
+add rule inet cannux input udp dport 5353 ip daddr 224.0.0.251 accept
+add rule inet cannux input udp dport 5353 ip6 daddr ff02::fb accept
+# Replies sent straight to this computer, from devices on the local network.
+add rule inet cannux input udp dport 5353 ip saddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16 } accept
+add rule inet cannux input udp dport 5353 ip6 saddr fe80::/10 accept

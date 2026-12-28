@@ -13,7 +13,7 @@
   <a href="https://cannux.ca/fr/">Français</a>
 </p>
 
-> **Status: in progress.** `cannux-settings` (Canadian time and DNS; languages, automatic updates and a firewall from 0.2.0; kernel hardening from 0.5.0) and the first version of `cannux-minimal` are in the Cannux test images. The desktop and applications come after decision 0002.
+> **Status: in progress.** `cannux-settings` (Canadian time and DNS; languages, automatic updates and a firewall from 0.2.0; kernel hardening from 0.5.0) `cannux-minimal` and, from 0.7.0, `cannux-desktop` and `cannux-firmware` are in the Cannux test images. The desktop environment comes after decision 0002.
 
 ## What it is
 
@@ -23,10 +23,14 @@ A metapackage that pulls in what a default Cannux install includes: the desktop 
 
 | Package | What it does |
 | --- | --- |
-| `cannux-minimal` | Metapackage: what every Cannux system includes. For now, Cannux's `base-files` and `cannux-settings`. |
-| `cannux-settings` | Cannux's default settings (see below). |
+Each Cannux edition is a metapackage ([decision 0008](https://github.com/cannux/cannux/blob/main/decisions/0008-cannux-editions.md)). A system's edition is the one it has installed, and it can change edition by installing another.
 
-A desktop metapackage will follow once the default desktop is chosen (decision 0002).
+| Package | What it does |
+| --- | --- |
+| `cannux-minimal` | Metapackage: what every Cannux system includes. Cannux's `base-files`, `cannux-settings` and AppArmor. |
+| `cannux-desktop` | Metapackage: the desktop edition, for desktops and laptops. `cannux-minimal`, plus NetworkManager, PipeWire sound (with Bluetooth audio), power profiles, Bluetooth, printing with CUPS (driverless, over the network and USB), Firefox ESR and Chromium (with French, and English and French spelling dictionaries) and Tuque's boot screen. The desktop environment is added once it is chosen (decision 0002). |
+| `cannux-firmware` | Metapackage: firmware for common Wi-Fi, Bluetooth, graphics and sound hardware, and CPU microcode for AMD and Intel processors ([decision 0009](https://github.com/cannux/cannux/blob/main/decisions/0009-firmware-and-microcode.md)). Most of it isn't free software; it comes from Debian's `non-free-firmware` area. `cannux-desktop` recommends it. To keep a desktop free of non-free firmware, remove it with `sudo apt purge cannux-firmware`, then `sudo apt autoremove --purge`. |
+| `cannux-settings` | Cannux's default settings (see below). |
 
 ## Default settings
 
@@ -97,7 +101,7 @@ To turn all of them off, create an empty `/etc/sysctl.d/60-cannux-hardening.conf
 
 ### AppArmor
 
-`cannux-minimal` depends on `apparmor`, so every Cannux system loads AppArmor's profiles at start-up and confines the programs they cover to what each profile allows. Debian turns AppArmor on in its kernel, but without the `apparmor` package nothing is loaded, which is how the first Cannux images were. Other packages add their own profiles as they're installed. `sudo aa-status` lists what is loaded and in which mode ([decision 0007](https://github.com/cannux/cannux/blob/main/decisions/0007-kernel-hardening.md)).
+`cannux-minimal` depends on `apparmor`, so every Cannux system loads AppArmor's profiles at start-up and confines the programs they cover to what each profile allows. Debian turns AppArmor on in its kernel, but without the `apparmor` package nothing is loaded, which is how the first Cannux images were. Other packages add their own profiles as they're installed. AppArmor deliberately doesn't start in live sessions, whose overlay file system its path-based rules don't match reliably; installed systems load it at every start. `sudo aa-status` lists what is loaded and in which mode ([decision 0007](https://github.com/cannux/cannux/blob/main/decisions/0007-kernel-hardening.md)).
 
 ### fastfetch
 
@@ -129,7 +133,7 @@ Contributions are welcome. Please read the [contributing guide](https://github.c
 
 **cannux-defaults** : Métapaquet qui définit le bureau, les applications, les paramètres régionaux et les réglages par défaut de Cannux.
 
-> **État : en cours.** `cannux-settings` (heure et DNS canadiens; langues, mises à jour automatiques et pare-feu à partir de la 0.2.0; durcissement du noyau à partir de la 0.5.0) et la première version de `cannux-minimal` sont dans les images de test de Cannux. Le bureau et les applications suivront la décision 0002.
+> **État : en cours.** `cannux-settings` (heure et DNS canadiens; langues, mises à jour automatiques et pare-feu à partir de la 0.2.0; durcissement du noyau à partir de la 0.5.0) `cannux-minimal` et, à partir de la 0.7.0, `cannux-desktop` et `cannux-firmware` sont dans les images de test de Cannux. L'environnement de bureau suivra la décision 0002.
 
 #### Description
 
@@ -137,7 +141,11 @@ Un métapaquet qui installe ce qu'une installation par défaut de Cannux compren
 
 #### Paquets et réglages
 
-- `cannux-minimal` : métapaquet de ce que tout système Cannux comprend; pour l'instant, le `base-files` de Cannux et `cannux-settings`.
+Chaque édition de Cannux est un métapaquet ([décision 0008](https://github.com/cannux/cannux/blob/main/decisions/0008-cannux-editions.md#0008-les-éditions-de-cannux)) :
+
+- `cannux-minimal` : métapaquet de ce que tout système Cannux comprend : le `base-files` de Cannux, `cannux-settings` et AppArmor.
+- `cannux-desktop` : métapaquet de l'édition de bureau, pour les ordinateurs de bureau et les portables : `cannux-minimal`, plus NetworkManager, le son avec PipeWire (et l'audio Bluetooth), les profils d'énergie, le Bluetooth, l'impression avec CUPS (sans pilote, en réseau et par USB), Firefox ESR et Chromium (en français, avec les dictionnaires anglais et français) et l'écran de démarrage de Tuque.
+- `cannux-firmware` : métapaquet des micrologiciels pour le Wi-Fi, le Bluetooth, les cartes graphiques et le son courants, et du microcode des processeurs AMD et Intel ([décision 0009](https://github.com/cannux/cannux/blob/main/decisions/0009-firmware-and-microcode.md#0009-micrologiciels-et-microcode-des-processeurs)). La plupart ne sont pas des logiciels libres; ils proviennent de la section `non-free-firmware` de Debian. `cannux-desktop` le recommande. Pour un bureau sans micrologiciels non libres : `sudo apt purge cannux-firmware`, puis `sudo apt autoremove --purge`.
 - `cannux-settings` : réglages par défaut, modifiables ou désactivables dans `/etc`.
 
 **Heure :** `systemd-timesyncd` utilise l'heure officielle du Canada, tenue par le Conseil national de recherches (`time.nrc.ca`, `time.chu.nrc.ca`), avec le réseau de serveurs de Debian en secours.
@@ -152,7 +160,7 @@ Un métapaquet qui installe ce qu'une installation par défaut de Cannux compren
 
 **Durcissement du noyau :** `/usr/lib/sysctl.d/60-cannux-hardening.conf` ajoute des réglages du noyau que Debian n'a pas : les adresses mémoire du noyau sont cachées aux programmes, un programme ne peut inspecter que ses propres processus enfants (`kernel.yama.ptrace_scope = 1`; un débogueur fonctionne toujours sur les programmes qu'il lance), les redirections ICMP sont ignorées, et d'autres ([décision 0007](https://github.com/cannux/cannux/blob/main/decisions/0007-kernel-hardening.md#0007-durcissement-du-noyau-par-défaut)). Pour en changer un, mettez-le dans un fichier de `/etc/sysctl.d/`, comme `99-local.conf`, puis `sudo sysctl --system`. Pour tous les désactiver, créez un fichier `/etc/sysctl.d/60-cannux-hardening.conf` vide et redémarrez.
 
-**AppArmor :** `cannux-minimal` dépend d'`apparmor`, si bien que chaque système Cannux charge les profils d'AppArmor au démarrage et confine les programmes qu'ils couvrent à ce que chaque profil permet. Debian active AppArmor dans son noyau, mais sans le paquet `apparmor`, rien n'est chargé, comme c'était le cas dans les premières images de Cannux. `sudo aa-status` liste ce qui est chargé et dans quel mode ([décision 0007](https://github.com/cannux/cannux/blob/main/decisions/0007-kernel-hardening.md#0007-durcissement-du-noyau-par-défaut)).
+**AppArmor :** `cannux-minimal` dépend d'`apparmor`, si bien que chaque système Cannux charge les profils d'AppArmor au démarrage et confine les programmes qu'ils couvrent à ce que chaque profil permet. Debian active AppArmor dans son noyau, mais sans le paquet `apparmor`, rien n'est chargé, comme c'était le cas dans les premières images de Cannux. AppArmor ne démarre délibérément pas dans les sessions live; les systèmes installés le chargent à chaque démarrage. `sudo aa-status` liste ce qui est chargé et dans quel mode ([décision 0007](https://github.com/cannux/cannux/blob/main/decisions/0007-kernel-hardening.md#0007-durcissement-du-noyau-par-défaut)).
 
 **fastfetch :** s'il est installé, `fastfetch` affiche la feuille d'érable rouge de Cannux (de `cannux-artwork`) à côté des informations du système. Les réglages sont dans `/etc/xdg/fastfetch/config.jsonc`; votre propre `~/.config/fastfetch/config.jsonc` les remplace. Pour les terminaux étroits, une feuille plus petite : `fastfetch --logo /usr/share/cannux/ascii/small-logo.txt`.
 

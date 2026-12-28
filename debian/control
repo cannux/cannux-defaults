@@ -63,3 +63,80 @@ Description: Cannux default settings: time, DNS, languages, updates, firewall, h
     ignored, among other settings in /usr/lib/sysctl.d/.
   * fastfetch, if installed, shows the red Cannux maple leaf beside the
     system information.
+
+Package: cannux-desktop
+Architecture: all
+Depends: cannux-minimal (= ${source:Version}),
+         network-manager,
+         pipewire,
+         pipewire-alsa,
+         pipewire-pulse,
+         wireplumber,
+         libspa-0.2-bluetooth,
+         power-profiles-daemon,
+         bluez,
+         cups,
+         ipp-usb,
+         avahi-daemon,
+         firefox-esr,
+         firefox-esr-l10n-fr,
+         chromium,
+         chromium-l10n,
+         hunspell-en-ca,
+         hunspell-fr,
+         fonts-dejavu,
+         plymouth,
+         plymouth-label,
+         ${misc:Depends}
+Recommends: cannux-firmware (= ${source:Version})
+Description: Cannux desktop edition
+ This metapackage depends on what every Cannux desktop and laptop has, on
+ top of cannux-minimal (decision 0008):
+  * NetworkManager, for Wi-Fi, VPNs and changing networks.
+  * PipeWire for sound, including Bluetooth headphones, and power profiles.
+  * Bluetooth, and printing with CUPS. Most current printers work without
+    drivers, over the network or USB; the firewall lets the network's
+    printer announcements (mDNS) in.
+  * Firefox ESR and Chromium, with French, and English and French spelling
+    dictionaries.
+  * Tuque's boot screen.
+ .
+ It recommends cannux-firmware, so Wi-Fi, graphics and sound work on most
+ hardware; remove that package for a system with free software only. The
+ desktop environment will be added once it is chosen (decision 0002).
+
+Package: cannux-firmware
+Section: non-free-firmware/metapackages
+Architecture: all
+Depends: firmware-linux-free,
+         firmware-misc-nonfree,
+         firmware-amd-graphics,
+         firmware-intel-graphics,
+         firmware-intel-sound,
+         firmware-intel-misc,
+         firmware-nvidia-graphics,
+         firmware-iwlwifi,
+         firmware-realtek,
+         firmware-atheros,
+         firmware-brcm80211,
+         firmware-mediatek,
+         firmware-ath9k-htc,
+         firmware-carl9170,
+         firmware-zd1211,
+         firmware-cirrus,
+         firmware-sof-signed,
+         amd64-microcode,
+         intel-microcode,
+         ${misc:Depends}
+Description: firmware and CPU microcode for common hardware
+ This metapackage depends on the firmware most PCs and laptops need for
+ Wi-Fi (including common USB Wi-Fi adapters), Bluetooth, graphics and
+ sound, and on CPU microcode updates for AMD
+ and Intel processors, which fix security flaws in the processors
+ themselves (decision 0009).
+ .
+ Most of it is not free software: it is distributed by Debian, in its
+ non-free-firmware area, because the hardware doesn't work without it. The
+ microcode is loaded only on processors of its own brand. To keep a system
+ free of non-free firmware, remove this package and the packages it brought
+ in.
