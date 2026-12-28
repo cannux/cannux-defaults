@@ -95,6 +95,10 @@ sudo sysctl --system
 
 To turn all of them off, create an empty `/etc/sysctl.d/60-cannux-hardening.conf` and restart.
 
+### AppArmor
+
+`cannux-minimal` depends on `apparmor`, so every Cannux system loads AppArmor's profiles at start-up and confines the programs they cover to what each profile allows. Debian turns AppArmor on in its kernel, but without the `apparmor` package nothing is loaded, which is how the first Cannux images were. Other packages add their own profiles as they're installed. `sudo aa-status` lists what is loaded and in which mode ([decision 0007](https://github.com/cannux/cannux/blob/main/decisions/0007-kernel-hardening.md)).
+
 ### fastfetch
 
 If `fastfetch` is installed, it shows the red Cannux maple leaf (from `cannux-artwork`) beside the system information, with its labels in red. The settings are in `/etc/xdg/fastfetch/config.jsonc`; your own `~/.config/fastfetch/config.jsonc` replaces them. For narrow terminals there is a smaller leaf: `fastfetch --logo /usr/share/cannux/ascii/small-logo.txt`.
@@ -147,6 +151,8 @@ Un métapaquet qui installe ce qu'une installation par défaut de Cannux compren
 **Pare-feu :** `cannux-firewall.service` bloque les connexions entrantes que rien sur l'ordinateur n'a demandées. Les connexions sortantes et leurs réponses sont permises. Pour autoriser un service, ajoutez une règle dans `/etc/cannux/firewall.d/` (exemples pour SSH et les machines virtuelles dans `/usr/share/doc/cannux-settings/examples/`), puis `sudo systemctl reload cannux-firewall`. Démarrer un autre pare-feu (`nftables`, `firewalld` ou `ufw`) arrête celui de Cannux. Pour le désactiver : `sudo systemctl disable --now cannux-firewall`.
 
 **Durcissement du noyau :** `/usr/lib/sysctl.d/60-cannux-hardening.conf` ajoute des réglages du noyau que Debian n'a pas : les adresses mémoire du noyau sont cachées aux programmes, un programme ne peut inspecter que ses propres processus enfants (`kernel.yama.ptrace_scope = 1`; un débogueur fonctionne toujours sur les programmes qu'il lance), les redirections ICMP sont ignorées, et d'autres ([décision 0007](https://github.com/cannux/cannux/blob/main/decisions/0007-kernel-hardening.md#0007-durcissement-du-noyau-par-défaut)). Pour en changer un, mettez-le dans un fichier de `/etc/sysctl.d/`, comme `99-local.conf`, puis `sudo sysctl --system`. Pour tous les désactiver, créez un fichier `/etc/sysctl.d/60-cannux-hardening.conf` vide et redémarrez.
+
+**AppArmor :** `cannux-minimal` dépend d'`apparmor`, si bien que chaque système Cannux charge les profils d'AppArmor au démarrage et confine les programmes qu'ils couvrent à ce que chaque profil permet. Debian active AppArmor dans son noyau, mais sans le paquet `apparmor`, rien n'est chargé, comme c'était le cas dans les premières images de Cannux. `sudo aa-status` liste ce qui est chargé et dans quel mode ([décision 0007](https://github.com/cannux/cannux/blob/main/decisions/0007-kernel-hardening.md#0007-durcissement-du-noyau-par-défaut)).
 
 **fastfetch :** s'il est installé, `fastfetch` affiche la feuille d'érable rouge de Cannux (de `cannux-artwork`) à côté des informations du système. Les réglages sont dans `/etc/xdg/fastfetch/config.jsonc`; votre propre `~/.config/fastfetch/config.jsonc` les remplace. Pour les terminaux étroits, une feuille plus petite : `fastfetch --logo /usr/share/cannux/ascii/small-logo.txt`.
 

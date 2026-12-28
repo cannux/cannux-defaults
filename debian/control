@@ -11,7 +11,8 @@ Vcs-Browser: https://github.com/cannux/cannux-defaults
 
 Package: cannux-minimal
 Architecture: all
-Depends: base-files (>= 13.8+deb13u8cannux1),
+Depends: apparmor,
+         base-files (>= 13.8+deb13u8cannux1),
          cannux-settings (= ${source:Version}),
          ${misc:Depends}
 Description: what every Cannux system includes
@@ -19,8 +20,9 @@ Description: what every Cannux system includes
  so the contents of a Cannux system are listed in one reviewable place.
  .
  For now it brings in Cannux's base-files, which identifies the system as
- Cannux, and cannux-settings. The desktop and applications will be added
- once the default desktop is chosen (decision 0002).
+ Cannux, cannux-settings, and AppArmor, which confines programs to what
+ their profiles allow. The desktop and applications will be added once the
+ default desktop is chosen (decision 0002).
 
 Package: cannux-settings
 Section: admin

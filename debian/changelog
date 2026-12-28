@@ -1,3 +1,11 @@
+cannux-defaults (0.6.0) juniper; urgency=medium
+
+  * cannux-minimal: depend on apparmor. Debian's kernel has AppArmor turned
+    on, but the Cannux images didn't have the package that loads its
+    profiles, so it confined nothing. Decision 0007 records this.
+
+ -- Cannux maintainers <maintainers@cannux.ca>  Mon, 28 Dec 2026 08:45:00 -0500
+
 cannux-defaults (0.5.1) juniper; urgency=medium
 
   * cannux-settings: the DNS watchdog reloads systemd-resolved instead of
