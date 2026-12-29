@@ -1,3 +1,11 @@
+cannux-defaults (0.8.1) juniper; urgency=medium
+
+  * cannux-desktop: enable the AppIndicator extension by the ID Debian's
+    package installs it under, ubuntu-appindicators@ubuntu.com. The upstream
+    ID was used, so GNOME didn't enable it and tray icons didn't appear.
+
+ -- Cannux maintainers <maintainers@cannux.ca>  Tue, 29 Dec 2026 11:00:00 -0500
+
 cannux-defaults (0.8.0) juniper; urgency=medium
 
   * cannux-desktop: add the GNOME desktop and its login screen (decision

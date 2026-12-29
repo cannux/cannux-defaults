@@ -7,8 +7,9 @@
 
 [org.gnome.shell]
 # A taskbar at the bottom (Dash to Panel), desktop icons (Desktop Icons NG) and tray icons for
-# background apps (AppIndicator).
-enabled-extensions=['dash-to-panel@jderose9.github.com', 'ding@rastersoft.com', 'appindicatorsupport@rgcjonas.gmail.com']
+# background apps (AppIndicator). These are the IDs Debian's packages install the extensions under:
+# Debian's AppIndicator is ubuntu-appindicators@ubuntu.com, not the upstream ID.
+enabled-extensions=['dash-to-panel@jderose9.github.com', 'ding@rastersoft.com', 'ubuntu-appindicators@ubuntu.com']
 # The apps pinned to the taskbar.
 favorite-apps=['firefox-esr.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Terminal.desktop', 'org.gnome.Settings.desktop']
 
