@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Cannux desktop defaults for GNOME (decision 0002), installed by cannux-desktop.
+#
+# These are defaults, not locks: each user can change them in Settings or in GNOME's Extensions
+# app, and an administrator can override them with a later-sorting file in this folder (for
+# example 99_local.gschema.override), then run glib-compile-schemas /usr/share/glib-2.0/schemas.
+
+[org.gnome.shell]
+# A taskbar at the bottom (Dash to Panel), desktop icons (Desktop Icons NG) and tray icons for
+# background apps (AppIndicator).
+enabled-extensions=['dash-to-panel@jderose9.github.com', 'ding@rastersoft.com', 'appindicatorsupport@rgcjonas.gmail.com']
+# The apps pinned to the taskbar.
+favorite-apps=['firefox-esr.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Terminal.desktop', 'org.gnome.Settings.desktop']
+
+[org.gnome.desktop.wm.preferences]
+# Minimize and maximize buttons on windows, as well as close.
+button-layout='appmenu:minimize,maximize,close'
+
+[org.gnome.desktop.interface]
+show-battery-percentage=true
+
+[org.gnome.desktop.background]
+# Cannux's wallpaper, through Debian's desktop-base theme mechanism (cannux-artwork makes the
+# Cannux theme the active one).
+picture-uri='file:///usr/share/desktop-base/active-theme/wallpaper/gnome-background.xml'
+picture-uri-dark='file:///usr/share/desktop-base/active-theme/wallpaper/gnome-background.xml'
+
+[org.gnome.desktop.screensaver]
+picture-uri='file:///usr/share/desktop-base/active-theme/lockscreen/gnome-background.xml'

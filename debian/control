@@ -87,11 +87,19 @@ Depends: cannux-minimal (= ${source:Version}),
          fonts-dejavu,
          plymouth,
          plymouth-label,
+         gnome-core,
+         gdm3,
+         gnome-shell-extension-dash-to-panel,
+         gnome-shell-extension-desktop-icons-ng,
+         gnome-shell-extension-appindicator,
          ${misc:Depends}
 Recommends: cannux-firmware (= ${source:Version})
 Description: Cannux desktop edition
  This metapackage depends on what every Cannux desktop and laptop has, on
  top of cannux-minimal (decision 0008):
+  * The GNOME desktop (decision 0002), with a taskbar at the bottom
+    (Dash to Panel), desktop icons, tray icons for background apps, and
+    minimize and maximize buttons on windows.
   * NetworkManager, for Wi-Fi, VPNs and changing networks.
   * PipeWire for sound, including Bluetooth headphones, and power profiles.
   * Bluetooth, and printing with CUPS. Most current printers work without
@@ -102,8 +110,7 @@ Description: Cannux desktop edition
   * Tuque's boot screen.
  .
  It recommends cannux-firmware, so Wi-Fi, graphics and sound work on most
- hardware; remove that package for a system with free software only. The
- desktop environment will be added once it is chosen (decision 0002).
+ hardware; remove that package for a system with free software only.
 
 Package: cannux-firmware
 Section: non-free-firmware/metapackages

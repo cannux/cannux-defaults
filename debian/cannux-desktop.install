@@ -1,1 +1,2 @@
 settings/firewall/50-cannux-desktop-mdns.nft etc/cannux/firewall.d/
+settings/gnome/90_cannux.gschema.override usr/share/glib-2.0/schemas/

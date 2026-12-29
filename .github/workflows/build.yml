@@ -53,6 +53,16 @@ jobs:
       - name: Test the DNS watchdog
         run: sh tests/test-dns-watchdog.sh
 
+      - name: Check the GNOME defaults
+        # Compile the override with Debian's GNOME schemas, strictly: a misspelt setting or a value
+        # of the wrong type fails here instead of being silently ignored on people's desktops.
+        run: |
+          apt-get install -y --no-install-recommends gsettings-desktop-schemas gnome-shell-common mutter-common libglib2.0-bin
+          dir=$(mktemp -d)
+          cp /usr/share/glib-2.0/schemas/*.xml /usr/share/glib-2.0/schemas/*.override settings/gnome/90_cannux.gschema.override "$dir"/
+          glib-compile-schemas --strict "$dir"
+          GSETTINGS_SCHEMA_DIR="$dir" GSETTINGS_BACKEND=memory gsettings get org.gnome.shell favorite-apps
+
       - name: Install build dependencies
         if: steps.source.outputs.present == 'true'
         run: mk-build-deps --install --remove --tool "apt-get -y --no-install-recommends" debian/control
