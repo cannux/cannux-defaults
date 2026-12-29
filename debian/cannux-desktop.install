@@ -1,2 +1,5 @@
 settings/firewall/50-cannux-desktop-mdns.nft etc/cannux/firewall.d/
 settings/gnome/90_cannux.gschema.override usr/share/glib-2.0/schemas/
+settings/browsers/firefox/policies.json usr/lib/firefox-esr/distribution/
+settings/browsers/chromium/managed/cannux.json etc/chromium/policies/managed/
+settings/browsers/chromium/recommended/cannux.json etc/chromium/policies/recommended/

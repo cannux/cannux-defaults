@@ -63,6 +63,13 @@ jobs:
           glib-compile-schemas --strict "$dir"
           GSETTINGS_SCHEMA_DIR="$dir" GSETTINGS_BACKEND=memory gsettings get org.gnome.shell favorite-apps
 
+      - name: Check the browser policies
+        # Telemetry off, Qwant as the search engine, and Firefox's encrypted DNS on the same
+        # Canadian Shield service as the system (decision 0010).
+        run: |
+          apt-get install -y --no-install-recommends python3
+          python3 tests/check-browser-policies.py
+
       - name: Install build dependencies
         if: steps.source.outputs.present == 'true'
         run: mk-build-deps --install --remove --tool "apt-get -y --no-install-recommends" debian/control

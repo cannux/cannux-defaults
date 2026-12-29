@@ -1,0 +1,52 @@
+{
+  "policies": {
+    "DisableTelemetry": true,
+    "DisableFirefoxStudies": true,
+    "DontCheckDefaultBrowser": true,
+    "SearchEngines": {
+      "Add": [
+        {
+          "Name": "Qwant",
+          "Description": "Qwant",
+          "URLTemplate": "https://www.qwant.com/?q={searchTerms}",
+          "Method": "GET",
+          "SuggestURLTemplate": "https://api.qwant.com/v3/suggest?q={searchTerms}&client=opensearch",
+          "IconURL": "https://www.qwant.com/favicon.ico",
+          "Alias": "@qwant"
+        }
+      ],
+      "Default": "Qwant"
+    },
+    "Homepage": {
+      "URL": "https://www.qwant.com/",
+      "StartPage": "homepage",
+      "Locked": false
+    },
+    "FirefoxHome": {
+      "SponsoredTopSites": false,
+      "SponsoredPocket": false,
+      "SponsoredStories": false,
+      "Stories": false,
+      "Pocket": false,
+      "Locked": false
+    },
+    "FirefoxSuggest": {
+      "SponsoredSuggestions": false,
+      "ImproveSuggest": false,
+      "Locked": false
+    },
+    "UserMessaging": {
+      "ExtensionRecommendations": false,
+      "FeatureRecommendations": false,
+      "MoreFromMozilla": false,
+      "FirefoxLabs": false,
+      "Locked": false
+    },
+    "DNSOverHTTPS": {
+      "Enabled": true,
+      "ProviderURL": "https://protected.canadianshield.cira.ca/dns-query",
+      "Fallback": true,
+      "Locked": false
+    }
+  }
+}

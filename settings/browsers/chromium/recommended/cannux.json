@@ -1,0 +1,13 @@
+{
+  "DefaultSearchProviderEnabled": true,
+  "DefaultSearchProviderName": "Qwant",
+  "DefaultSearchProviderKeyword": "qwant.com",
+  "DefaultSearchProviderSearchURL": "https://www.qwant.com/?q={searchTerms}",
+  "DefaultSearchProviderSuggestURL": "https://api.qwant.com/v3/suggest?q={searchTerms}&client=opensearch",
+  "DefaultSearchProviderIconURL": "https://www.qwant.com/favicon.ico",
+  "HomepageLocation": "https://www.qwant.com/",
+  "HomepageIsNewTabPage": false,
+  "ShowHomeButton": true,
+  "NewTabPageLocation": "https://www.qwant.com/",
+  "RestoreOnStartup": 5
+}

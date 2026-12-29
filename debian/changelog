@@ -1,3 +1,23 @@
+cannux-defaults (0.9.0) juniper; urgency=medium
+
+  * cannux-desktop: browser privacy defaults (decision 0010), set with the
+    browsers' enterprise policies.
+    - Firefox ESR: telemetry and studies off; Qwant as the search engine and
+      home page; no sponsored content or recommendations; encrypted DNS
+      always to Canadian Shield, falling back to the system's DNS.
+    - Chromium: usage statistics and Google's spelling, error-page and
+      URL-collection services off (managed). Qwant as the search engine,
+      home page and new tab page, as recommended defaults people can change.
+    - Safe Browsing stays on in both.
+  * cannux-desktop: depend on network-manager-config-connectivity-debian, so
+    NetworkManager detects Wi-Fi sign-in pages (captive portals) and GNOME
+    opens them. The check goes to Debian's server until Cannux has its own
+    (decision 0010).
+  * tests/check-browser-policies.py, run by CI, checks the policies and that
+    Firefox's DNS service is the same as the system's.
+
+ -- Torvos <torvos@torvos.ca>  Tue, 29 Dec 2026 12:40:00 -0500
+
 cannux-defaults (0.8.1) juniper; urgency=medium
 
   * cannux-desktop: enable the AppIndicator extension by the ID Debian's

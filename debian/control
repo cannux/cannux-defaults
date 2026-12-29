@@ -68,6 +68,7 @@ Package: cannux-desktop
 Architecture: all
 Depends: cannux-minimal (= ${source:Version}),
          network-manager,
+         network-manager-config-connectivity-debian,
          pipewire,
          pipewire-alsa,
          pipewire-pulse,
@@ -100,13 +101,16 @@ Description: Cannux desktop edition
   * The GNOME desktop (decision 0002), with a taskbar at the bottom
     (Dash to Panel), desktop icons, tray icons for background apps, and
     minimize and maximize buttons on windows.
-  * NetworkManager, for Wi-Fi, VPNs and changing networks.
+  * NetworkManager, for Wi-Fi, VPNs and changing networks, with Debian's
+    connectivity check, so hotel and airport Wi-Fi sign-in pages open by
+    themselves (decision 0010).
   * PipeWire for sound, including Bluetooth headphones, and power profiles.
   * Bluetooth, and printing with CUPS. Most current printers work without
     drivers, over the network or USB; the firewall lets the network's
     printer announcements (mDNS) in.
   * Firefox ESR and Chromium, with French, and English and French spelling
-    dictionaries.
+    dictionaries. Telemetry is off and Qwant is the search engine, and
+    Firefox's encrypted DNS goes to Canadian Shield (decision 0010).
   * Tuque's boot screen.
  .
  It recommends cannux-firmware, so Wi-Fi, graphics and sound work on most
