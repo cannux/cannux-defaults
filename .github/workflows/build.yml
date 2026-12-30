@@ -57,9 +57,12 @@ jobs:
         # Compile the override with Debian's GNOME schemas, strictly: a misspelt setting or a value
         # of the wrong type fails here instead of being silently ignored on people's desktops.
         run: |
-          apt-get install -y --no-install-recommends gsettings-desktop-schemas gnome-shell-common mutter-common libglib2.0-bin
+          apt-get install -y --no-install-recommends gsettings-desktop-schemas gnome-shell-common mutter-common libglib2.0-bin \
+            gnome-shell-extension-dash-to-panel
           dir=$(mktemp -d)
           cp /usr/share/glib-2.0/schemas/*.xml /usr/share/glib-2.0/schemas/*.override settings/gnome/90_cannux.gschema.override "$dir"/
+          # Dash to Panel installs its schema in its own folder, as extensions do.
+          cp /usr/share/gnome-shell/extensions/dash-to-panel@jderose9.github.com/schemas/*.xml "$dir"/ 2>/dev/null || true
           glib-compile-schemas --strict "$dir"
           GSETTINGS_SCHEMA_DIR="$dir" GSETTINGS_BACKEND=memory gsettings get org.gnome.shell favorite-apps
 

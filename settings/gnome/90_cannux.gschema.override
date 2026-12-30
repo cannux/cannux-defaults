@@ -28,3 +28,10 @@ picture-uri-dark='file:///usr/share/desktop-base/active-theme/wallpaper/gnome-ba
 
 [org.gnome.desktop.screensaver]
 picture-uri='file:///usr/share/desktop-base/active-theme/lockscreen/gnome-background.xml'
+
+[org.gnome.shell.extensions.dash-to-panel]
+# Dash to Panel announces "Dash to Panel has been updated!" whenever its version differs from this
+# setting, which starts at 65 upstream: every new account, and every live session, saw it. Debian's
+# package reports version 9999. cannux-live's boot test checks this still matches the version in
+# the extension's metadata.json.
+extension-version=9999

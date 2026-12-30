@@ -1,3 +1,12 @@
+cannux-defaults (0.9.1) juniper; urgency=medium
+
+  * GNOME: set Dash to Panel's extension-version to the version Debian's
+    package reports (9999), so it stops announcing "Dash to Panel has been
+    updated!" in every live session and for every new account.
+  * CI compiles the GNOME defaults against Dash to Panel's schema too.
+
+ -- Torvos <torvos@torvos.ca>  Wed, 30 Dec 2026 14:00:00 -0500
+
 cannux-defaults (0.9.0) juniper; urgency=medium
 
   * cannux-desktop: browser privacy defaults (decision 0010), set with the
