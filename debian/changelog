@@ -1,3 +1,15 @@
+cannux-defaults (0.9.2) juniper; urgency=medium
+
+  * Dash to Panel's update pop-up, again: the extension reads its settings
+    from its own schema folder, which GNOME's schema overrides don't reach,
+    so 0.9.1's default had no effect. Set it as a system-wide dconf default
+    instead (/etc/dconf/db/local.d/50-cannux), with the dconf profile that
+    enables system defaults (/etc/dconf/profile/user). Depend on dconf-cli,
+    and build the database when the package is installed or removed.
+  * CI compiles the dconf defaults.
+
+ -- Torvos <torvos@torvos.ca>  Wed, 30 Dec 2026 14:40:00 -0500
+
 cannux-defaults (0.9.1) juniper; urgency=medium
 
   * GNOME: set Dash to Panel's extension-version to the version Debian's

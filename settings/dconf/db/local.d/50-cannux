@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Cannux's system-wide dconf defaults (cannux-desktop). People's own settings still win.
+# After changing this folder, run: sudo dconf update
+
+# Dash to Panel announces "Dash to Panel has been updated!" whenever its version differs from
+# this setting. Debian's package reports version 9999, and the extension reads its settings from
+# its own schema folder, which GNOME's schema overrides don't reach, so the default is set here.
+# cannux-live's boot test checks it still matches the extension's metadata.json.
+[org/gnome/shell/extensions/dash-to-panel]
+extension-version=9999

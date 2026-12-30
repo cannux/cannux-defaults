@@ -7,5 +7,10 @@ if [ "$1" = configure ] && [ -d /run/systemd/system ]; then
     deb-systemd-invoke try-reload-or-restart cannux-firewall.service >/dev/null || true
 fi
 
+# Build the system dconf database from /etc/dconf/db/local.d (Dash to Panel's default).
+if [ "$1" = configure ] && command -v dconf >/dev/null; then
+    dconf update
+fi
+
 #DEBHELPER#
 exit 0
