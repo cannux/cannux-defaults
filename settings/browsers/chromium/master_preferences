@@ -1,0 +1,7 @@
+{
+  "homepage": "https://www.qwant.com/",
+  "homepage_is_newtabpage": false,
+  "browser": {
+    "show_home_button": true
+  }
+}

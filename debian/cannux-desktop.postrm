@@ -15,5 +15,18 @@ if [ "$1" = remove ] || [ "$1" = purge ]; then
     fi
 fi
 
+# Give back the files set aside in preinst (the list is the same), once cannux-desktop's own
+# files are gone.
+if [ "$1" = remove ] || [ "$1" = abort-install ] || [ "$1" = disappear ]; then
+    hidden=/usr/share/cannux/hidden/gnome-background-properties
+    for t in ceratopsian emerald futureprototype homeworld joy-inksplat joy lines moonlight softwaves spacefun; do
+        dpkg-divert --package cannux-desktop --remove --rename \
+            --divert "$hidden/debian-$t.xml" "/usr/share/gnome-background-properties/debian-$t.xml" >/dev/null
+    done
+    rmdir "$hidden" /usr/share/cannux/hidden 2>/dev/null || true
+    dpkg-divert --package cannux-desktop --remove --rename \
+        --divert /etc/chromium/master_preferences.debian /etc/chromium/master_preferences >/dev/null
+fi
+
 #DEBHELPER#
 exit 0

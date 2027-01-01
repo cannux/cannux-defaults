@@ -1,0 +1,28 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -e
+
+# Files of other packages that cannux-desktop sets aside with dpkg-divert (the list is repeated
+# in postrm). Diverted files stay on the system, under another name, and package upgrades update
+# them there.
+#
+# Debian's desktop-base wallpaper themes, so Settings → Appearance offers GNOME's wallpapers and
+# Cannux's instead of Debian's. desktop-base itself stays: Cannux's wallpaper uses its theme
+# system.
+hidden=/usr/share/cannux/hidden/gnome-background-properties
+themes="ceratopsian emerald futureprototype homeworld joy-inksplat joy lines moonlight softwaves spacefun"
+
+if [ "$1" = install ] || [ "$1" = upgrade ]; then
+    mkdir -p "$hidden"
+    for t in $themes; do
+        dpkg-divert --package cannux-desktop --add --rename \
+            --divert "$hidden/debian-$t.xml" "/usr/share/gnome-background-properties/debian-$t.xml" >/dev/null
+    done
+    # Chromium's first-start preferences, which set debian.org as the home page. cannux-desktop
+    # ships its own, with Qwant, in its place.
+    dpkg-divert --package cannux-desktop --add --rename \
+        --divert /etc/chromium/master_preferences.debian /etc/chromium/master_preferences >/dev/null
+fi
+
+#DEBHELPER#
+exit 0

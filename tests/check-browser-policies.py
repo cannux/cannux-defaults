@@ -43,6 +43,8 @@ for key in ("SponsoredTopSites", "SponsoredPocket", "SponsoredStories"):
     expect(f"Firefox FirefoxHome {key}", home.get(key), False)
 expect("Firefox sponsored suggestions", firefox.get("FirefoxSuggest", {}).get("SponsoredSuggestions"), False)
 expect("Firefox home page", firefox.get("Homepage", {}).get("URL"), "https://www.qwant.com/")
+# Debian adds a "Debian packages" search engine (debsearch.xml); Cannux removes it.
+expect("Firefox removed search engines", engines.get("Remove"), ["Debian packages"])
 
 # Firefox's encrypted DNS must go to the same Canadian Shield service as the system's DNS.
 resolved = (top / "settings" / "resolved" / "50-cannux-shield.conf").read_text(encoding="utf-8")
@@ -64,6 +66,10 @@ for key in ("MetricsReportingEnabled", "UrlKeyedAnonymizedDataCollectionEnabled"
 recommended = load(browsers / "chromium" / "recommended" / "cannux.json")
 expect("Chromium search engine", recommended.get("DefaultSearchProviderSearchURL"), QWANT)
 expect("Chromium new tab page", recommended.get("NewTabPageLocation"), "https://www.qwant.com/")
+# Chromium's first-start preferences (in place of Debian's, which set debian.org) must agree.
+first = load(browsers / "chromium" / "master_preferences")
+expect("Chromium first-start home page", first.get("homepage"), recommended.get("HomepageLocation"))
+expect("Chromium first-start home page is the new tab page", first.get("homepage_is_newtabpage"), False)
 for key in recommended:
     if key in managed:
         errors.append(f"Chromium {key} is both managed and recommended")

@@ -1,3 +1,21 @@
+cannux-defaults (0.9.3) juniper; urgency=medium
+
+  * Debian branding that people could still run into, from the leftovers
+    review:
+    - Settings, Appearance no longer offers Debian's ten wallpaper themes:
+      cannux-desktop sets their gnome-background-properties files aside with
+      dpkg-divert. desktop-base stays, since Cannux's wallpaper uses its
+      theme system.
+    - Chromium's first-start preferences set debian.org as the home page,
+      which won over the recommended Qwant home page. cannux-desktop sets
+      Debian's /etc/chromium/master_preferences aside and ships its own,
+      with Qwant.
+    - Firefox's policies remove the "Debian packages" search engine Debian
+      adds.
+  * tests/check-browser-policies.py checks both.
+
+ -- Torvos <torvos@torvos.ca>  Fri, 01 Jan 2027 12:30:00 -0500
+
 cannux-defaults (0.9.2) juniper; urgency=medium
 
   * Dash to Panel's update pop-up, again: the extension reads its settings

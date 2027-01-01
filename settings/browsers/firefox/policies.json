@@ -15,7 +15,10 @@
           "Alias": "@qwant"
         }
       ],
-      "Default": "Qwant"
+      "Default": "Qwant",
+      "Remove": [
+        "Debian packages"
+      ]
     },
     "Homepage": {
       "URL": "https://www.qwant.com/",
